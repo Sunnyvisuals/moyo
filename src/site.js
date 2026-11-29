@@ -56,12 +56,10 @@ if (filters) filters.addEventListener('click', e => {
   vt.ready.catch(() => {}); vt.finished.catch(() => {}).finally(() => lis.forEach(li => { li.style.viewTransitionName = ''; }));
 });
 
-/* a service that has projects leads to them, and says how many */
+/* a service that has projects leads to them */
 $$('.la[data-cat]').forEach(a => {
-  const n = (DATA.projects || []).filter(p => p.category === a.dataset.cat).length;
-  if (!n) return a.removeAttribute('href');
+  if (!(DATA.projects || []).some(p => p.category === a.dataset.cat)) return a.removeAttribute('href');
   a.setAttribute('href', local('/projets?cat=' + encodeURIComponent(a.dataset.cat)));
-  const k = document.createElement('span'); k.className = 'n'; k.setAttribute('aria-hidden', 'true'); k.textContent = n; a.after(k);
 });
 
 /* ---------- Project sheet: opens from its card; previous and next stay inside the current filter. Each project has its own address (/projets/id,
