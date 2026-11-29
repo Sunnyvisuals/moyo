@@ -395,6 +395,25 @@ html.files .bk1.over.before::before{content:"Avant.";inset:0 72% 0 0}html.files 
 @starting-style{.ask[open]::backdrop{background:rgb(18 18 20 / 0)}}
 .ask p+p{margin-top:14px;max-width:48ch;color:var(--mute)}
 .ask-a{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;margin-top:clamp(1.75rem,3vw,3rem)}
+/* Crop: the frame is moved by its middle, sized by its corners; outside, the picture is shaded */
+.crop{max-height:100dvh;overflow:auto;padding-block:clamp(1.5rem,3vw,3rem)}
+.cr-s{margin-top:clamp(1rem,2vw,1.75rem);display:flex;justify-content:center;background:rgb(18 18 20 / .05);padding:clamp(14px,2vw,28px)}
+.cr-w{position:relative;width:fit-content;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.cr-w img{display:block;max-width:100%;max-height:min(56dvh,680px);width:auto;height:auto;pointer-events:none}
+.cr-c{position:absolute;inset:0;overflow:hidden;pointer-events:none}.cr-m{position:absolute;box-shadow:0 0 0 100vmax rgb(18 18 20 / .55)}
+.cr-f{position:absolute;outline:1px solid var(--bg);cursor:move;touch-action:none}
+.cr-f:focus-visible{outline:2px solid var(--klein);outline-offset:0}
+.cr-f::before,.cr-f::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+.cr-f::before{border-inline:1px solid rgb(250 250 248 / .5);left:33.333%;right:33.333%}
+.cr-f::after{border-block:1px solid rgb(250 250 248 / .5);top:33.333%;bottom:33.333%}
+.cr-w.on .cr-f::before,.cr-w.on .cr-f::after{opacity:1}
+.cr-f i{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 1px rgb(18 18 20 / .35)}
+.cr-f i::after{content:"";position:absolute;inset:-14px}
+.cr-f [data-h=nw]{left:-7px;top:-7px;cursor:nwse-resize}.cr-f [data-h=ne]{right:-7px;top:-7px;cursor:nesw-resize}.cr-f [data-h=sw]{left:-7px;bottom:-7px;cursor:nesw-resize}.cr-f [data-h=se]{right:-7px;bottom:-7px;cursor:nwse-resize}
+.cr-o{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-top:clamp(1rem,2vw,1.5rem)}
+.cr-o .chips{grid-template-columns:repeat(6,auto);column-gap:24px;font-size:var(--fs-small)}.cr-o .chips label span{min-height:44px}
+.cr-px{font-size:var(--fs-small);color:var(--mute);font-variant-numeric:tabular-nums}
+@media (max-width:620px){.cr-o .chips{grid-template-columns:repeat(3,1fr);width:100%}}
 .ts{position:fixed;left:50%;bottom:max(clamp(16px,2.6vw,36px),env(safe-area-inset-bottom));z-index:90;translate:-50% 0;width:max-content;max-width:calc(100vw - 40px);pointer-events:none}
 .ts p{display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 28px;border-radius:27px;background:var(--ink);color:var(--bg);font-size:var(--fs-small);font-weight:600;line-height:1.35;white-space:pre-line;animation:rise 1.1s var(--ease) both}
 .ts p::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--bg)}
@@ -454,6 +473,7 @@ html.files .bk1.over.before::before{content:"Avant.";inset:0 72% 0 0}html.files 
 </div>
 
 <dialog class="ask" id="ask" aria-labelledby="askT"><p class="t-l" id="askT"></p><p id="askP"></p><div class="ask-a"><button type="button" class="btn" id="askY"><span></span><i class="ar" aria-hidden="true"></i></button><button type="button" class="tx" id="askN">Annuler</button></div></dialog>
+<dialog class="ask crop" id="crop" aria-labelledby="cropT"><p class="t-l" id="cropT">Rogner l’image</p><div class="cr-s"><div class="cr-w"><img id="cropI" alt=""><div class="cr-c"><div class="cr-m"></div></div><div class="cr-f" tabindex="0" role="group" aria-label="Cadre. Flèches : déplacer. Maj et flèches : agrandir ou réduire." aria-describedby="cropPx"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div><div class="cr-o"><fieldset class="chips" id="cropR"><legend class="fl">Format</legend></fieldset><span class="cr-px" id="cropPx" aria-live="polite"></span></div><div class="ask-a"><button type="button" class="btn" id="cropY"><span>Rogner</span><i class="ar" aria-hidden="true"></i></button><button type="button" class="tx" data-c="all">Image entière</button><button type="button" class="tx" id="cropN">Annuler</button></div></dialog>
 <dialog class="pv" id="pv" aria-label="Aperçu du site avant publication">
   <div class="pv-b">
     <p class="pv-t">Aperçu<i class="dot">&#8288;<b></b></i></p>

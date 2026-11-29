@@ -564,7 +564,7 @@ function bkBar(p) {
   if (b.t === 'text') s.push(SEL('size', 'Taille', b.size, [['', 'Texte'], ['large', 'Grand'], ['title', 'Titre']]));
   if (b.t === 'info') s.push(SEL('look', 'Dessin', b.look, [['list', 'Liste'], ['figures', 'Chiffres']]));
   s.push(SEL('gap', 'Espace au-dessus', b.gap, [['', 'Normal'], ['tight', 'Serré'], ['large', 'Grand']]));
-  const acts = [media && b.src && ['swap', 'Remplacer'], b.t === 'image' && b.src && ['cover', 'En image principale'], b.t === 'embed' && ['poster', b.poster ? 'Changer l’image d’attente' : 'Image d’attente'], b.t === 'embed' && b.poster && ['noposter', 'Retirer l’image'], ['up', 'Monter'], ['down', 'Descendre'], ['copy', 'Dupliquer'], ['rm', 'Supprimer', 'red']].filter(Boolean);
+  const acts = [media && b.src && ['swap', 'Remplacer'], b.t === 'image' && croppable(b.src) && ['crop', 'Rogner'], b.t === 'image' && b.src && ['cover', 'En image principale'], b.t === 'embed' && ['poster', b.poster ? 'Changer l’image d’attente' : 'Image d’attente'], b.t === 'embed' && b.poster && ['noposter', 'Retirer l’image'], ['up', 'Monter'], ['down', 'Descendre'], ['copy', 'Dupliquer'], ['rm', 'Supprimer', 'red']].filter(Boolean);
   return `<div class="bk-bar" role="toolbar" aria-label="Réglages du bloc"><b>${b.t === 'info' && b.look === 'figures' ? 'Chiffres' : BK_NAME[b.t]}</b>${place}${wide}${s.join('')}<span class="bk-acts">${acts.map(([k, n, c]) => `<button type="button" class="tx${c ? ' ' + c : ''}" data-bk="${k}">${n}</button>`).join('')}</span><input type="file" id="bkFile" hidden>${media && b.src ? tec(b.src, 'bk', '') : ''}</div>`;
 }
 function bkDraw(p, keep) {
@@ -627,6 +627,7 @@ $('#view').addEventListener('click', async e => {
     else if (k === 'copy') { const c = { ...JSON.parse(JSON.stringify(b)), id: bkId(), br: true }; if (L[i + 1]) L[i + 1].br = true; L.splice(i + 1, 0, c); picked = c.id; bkDraw(p, true); }
     else if (k === 'up' || k === 'down') { const R = bkRows(L), r = R.findIndex(x => x.includes(b)), o = R[r + (k === 'up' ? -1 : 1)]; if (!o) return; const [x, y] = k === 'up' ? [o, R[r]] : [R[r], o], from = L.indexOf(x[0]); x[0].br = y[0].br = true; L.splice(from, x.length + y.length, ...y, ...x); bkDraw(p); $(`[data-bk="${k}"]`)?.focus({ preventScroll: true }); $(`[data-b="${picked}"]`)?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
     else if (k === 'cover') { const x = p.cover; p.cover = b.src; if (x) Object.assign(b, { src: x, sm: null, iw: 0, ih: 0 }); else L.splice(i, 1); changed(x ? 'Elle a échangé sa place avec l’image principale.' : 'C’est l’image principale.', was); }
+    else if (k === 'crop') { const blob = await cropper(b.src); if (!blob) return; const z = $(`[data-b="${b.id}"]`), x = [b.src, b.sm]; z?.classList.add('busy'); try { const r = await bkPicture(blob, v => z?.style.setProperty('--u', v)); Object.assign(b, r); const m = facts.get(r.src); if (m) m.from = 0; changed(`Image rognée : ${gain([r.src])}.`, was, x); } catch (e) { z?.classList.remove('busy'); fail(e); } }
     else if (k === 'noposter') { const x = b.poster; b.poster = null; changed('Image d’attente retirée.', was, [x]); }
     else if (k === 'swap' || k === 'poster') { const f = $('#bkFile'); f.value = ''; f.accept = k === 'poster' ? 'image/*' : 'image/*,video/mp4,video/webm'; f.onchange = async () => { const z = $(`[data-b="${b.id}"]`); try { if (k === 'swap') await bkTake(f.files, z, p, { block: b.id }); else { z.classList.add('busy'); const id = await picture(f.files[0], x => z.style.setProperty('--u', x)), x = b.poster; b.poster = id; changed(`Image d’attente : ${gain([id])}.`, was, [x]); } } catch (x) { z.classList.remove('busy'); fail(x); } }; f.click(); }
   }
@@ -669,7 +670,7 @@ function projectView(p) {
   const live = JSON.parse(saved).projects.some(x => x.id === p.id);
   return `<div class="vb">${crumbs('projets', 'Projets', f.title || 'Nouveau projet')}${langs()}</div><div data-o="project:${esc(p.id)}"><h1 class="sr" tabindex="-1">${esc(f.title || 'Nouveau projet')}</h1>
   <textarea class="vt" rows="1" data-k="${L}.title" maxlength="200" aria-label="Titre du projet" placeholder="${esc(L === 'en' ? f.title || 'Title' : 'Titre du projet')}">${esc(t.title)}</textarea>
-  <div class="m9"><div class="ed-p">${zone('cover', p.cover, 'Image principale')}<div class="pa">${p.cover ? '<button type="button" class="tx" data-act="pick">Remplacer</button><button type="button" class="tx red" data-act="rmCover">Retirer</button>' : '<button type="button" class="tx" data-act="pick">Ajouter une image</button>'}</div>${tec(p.cover, 'cover', 'full')}<p class="hint">${p.cover ? 'Déposez un fichier dessus pour la remplacer.' : 'Choisie, déposée ou collée. Sans image, le point est affiché.'}</p></div>
+  <div class="m9"><div class="ed-p">${zone('cover', p.cover, 'Image principale')}<div class="pa">${p.cover ? '<button type="button" class="tx" data-act="pick">Remplacer</button>' + (croppable(p.cover) ? '<button type="button" class="tx" data-act="crop" data-crop="cover">Rogner</button>' : '') + '<button type="button" class="tx red" data-act="rmCover">Retirer</button>' : '<button type="button" class="tx" data-act="pick">Ajouter une image</button>'}</div>${tec(p.cover, 'cover', 'full')}<p class="hint">${p.cover ? 'Déposez un fichier dessus pour la remplacer.' : 'Choisie, déposée ou collée. Sans image, le point est affiché.'}</p></div>
   <div class="ed-f ef">
     ${richField('Description' + en, L + '.desc', t.desc, { ph: richWords(ph('desc')), max: 6000 })}
     <fieldset class="chips w2"><legend class="fl">Catégorie</legend>${data.categories.map(c => `<label><input type="radio" name="cat" data-k="category" value="${esc(c.id)}"${c.id === p.category ? ' checked' : ''}><span><b>${esc(c.fr)}</b></span></label>`).join('')}</fieldset>
@@ -688,7 +689,7 @@ function methodView() {
   return head('Méthode', langs()) + `<p class="vn">Quatre étapes en plein écran sur l’accueil. Écrivez directement sur l’image. Une vidéo est jouée sans son, en boucle. Un format paysage d’au moins 2560 px convient le mieux. En tout : <span id="mthSum"></span>.</p>` + data.method.map((m, i) => { const t = m[L] || (m[L] = {}); return `<section data-o="method:${i}"><p class="mt-k">Étape ${i + 1}<span>${!m.media ? 'sans image : fond bleu et point' : isVideo(m.media) ? 'vidéo' : isGif(m.media) ? 'GIF' : 'image'}</span></p>
   <div class="mt${m.media ? ' has' : ''}" data-fit="${esc(m.fit || 'center')}" data-al="${esc(m.align || 'left')}">${zone('media', '', 'Image, vidéo ou GIF de l’étape ' + (i + 1), 'image/*,video/mp4,video/webm', '', m.media).replace('<input', thumb(m.media, m.poster) + '<input')}
   <div class="mt-w"><textarea class="a" rows="1" data-k="${L}.title" maxlength="60" aria-label="Titre de l’étape ${i + 1}" placeholder="${esc(L === 'en' ? m.fr.title || 'Title' : 'Titre')}">${esc(t.title)}</textarea><textarea class="b" rows="2" data-k="${L}.text" maxlength="400" aria-label="Texte de l’étape ${i + 1}" placeholder="${esc(L === 'en' ? m.fr.text || 'Text' : 'Texte')}">${esc(t.text)}</textarea></div></div>
-  <div class="mt-c">${tec(m.media, 'media')}<div class="pa" style="margin:0"><button type="button" class="tx" data-act="pick">${m.media ? 'Remplacer' : 'Choisir une image, une vidéo ou un GIF'}</button>${m.media ? '<button type="button" class="tx red" data-act="rmMedia">Retirer</button>' : ''}</div><div class="mt-o"><fieldset class="chips"><legend class="fl">Image</legend>${FITS.map(([v, n]) => `<label><input type="radio" name="fit${i}" data-k="fit" value="${v}"${(m.fit || 'center') === v ? ' checked' : ''}><span><b>${n}</b></span></label>`).join('')}</fieldset><fieldset class="chips"><legend class="fl">Mots</legend>${SIDES.map(([v, n]) => `<label><input type="radio" name="al${i}" data-k="align" value="${v}"${(m.align || 'left') === v ? ' checked' : ''}><span><b>${n}</b></span></label>`).join('')}</fieldset></div></div></section>`; }).join('') + '<p class="hint">Un fichier se dépose directement sur une étape. Une image se glisse sur une autre étape pour les échanger. Image : réduite à 3840 px. GIF : 20 Mo au plus. Vidéo MP4 (H.264) ou WebM : 24 Mo au plus, quelques secondes suffisent.</p>';
+  <div class="mt-c">${tec(m.media, 'media')}<div class="pa" style="margin:0"><button type="button" class="tx" data-act="pick">${m.media ? 'Remplacer' : 'Choisir une image, une vidéo ou un GIF'}</button>${croppable(m.media) ? '<button type="button" class="tx" data-act="crop" data-crop="media">Rogner</button>' : ''}${m.media ? '<button type="button" class="tx red" data-act="rmMedia">Retirer</button>' : ''}</div><div class="mt-o"><fieldset class="chips"><legend class="fl">Image</legend>${FITS.map(([v, n]) => `<label><input type="radio" name="fit${i}" data-k="fit" value="${v}"${(m.fit || 'center') === v ? ' checked' : ''}><span><b>${n}</b></span></label>`).join('')}</fieldset><fieldset class="chips"><legend class="fl">Mots</legend>${SIDES.map(([v, n]) => `<label><input type="radio" name="al${i}" data-k="align" value="${v}"${(m.align || 'left') === v ? ' checked' : ''}><span><b>${n}</b></span></label>`).join('')}</fieldset></div></div></section>`; }).join('') + '<p class="hint">Un fichier se dépose directement sur une étape. Une image se glisse sur une autre étape pour les échanger. Image : réduite à 3840 px. GIF : 20 Mo au plus. Vidéo MP4 (H.264) ou WebM : 24 Mo au plus, quelques secondes suffisent.</p>';
 }
 
 /* ---------- team ---------- */
@@ -698,7 +699,7 @@ function teamView() {
 function personView(m) {
   const L = lang, t = m[L] || (m[L] = {}), f = m.fr || (m.fr = {}), ph = k => L === 'en' ? f[k] || '' : '', live = JSON.parse(saved).team?.some(x => x.id === m.id);
   return `<div class="vb">${crumbs('equipe', 'Équipe', m.name || 'Nouveau profil')}${langs()}</div><div data-o="team:${esc(m.id)}"><div class="vh"><h1 class="t-xl" tabindex="-1"><span id="who">${esc(m.name || 'Nouveau profil')}</span>${dot}</h1></div>
-  <div class="m9"><div class="ed-p">${zone('photo', m.photo, 'Portrait')}<div class="pa">${m.photo ? '<button type="button" class="tx" data-act="pick">Remplacer</button><button type="button" class="tx red" data-act="rmPhoto">Retirer</button>' : '<button type="button" class="tx" data-act="pick">Ajouter un portrait</button>'}</div>${tec(m.photo, 'photo', 'full')}</div>
+  <div class="m9"><div class="ed-p">${zone('photo', m.photo, 'Portrait')}<div class="pa">${m.photo ? '<button type="button" class="tx" data-act="pick">Remplacer</button>' + (croppable(m.photo) ? '<button type="button" class="tx" data-act="crop" data-crop="photo">Rogner</button>' : '') + '<button type="button" class="tx red" data-act="rmPhoto">Retirer</button>' : '<button type="button" class="tx" data-act="pick">Ajouter un portrait</button>'}</div>${tec(m.photo, 'photo', 'full')}</div>
   <div class="ed-f ef">${field('Prénom', 'first', m.first ?? (m.name || '').split(' ')[0], { max: 60 })}${field('Nom', 'last', m.last ?? (m.name || '').split(' ').slice(1).join(' '), { max: 60 })}${field('Titre', L + '.role', t.role, { ph: ph('role') || 'Cofondatrice', w2: 1, max: 120 })}${richField('Biographie' + (L === 'en' ? ' <span class="opt">(vide : le français est repris)</span>' : ''), L + '.bio', t.bio, { ph: richWords(ph('bio')), max: 4000 })}</div></div>
   <section class="sct"><h2>Adresse</h2><div class="ef">${field('moyo-d0n.pages.dev/equipe/', 'id', m.id, { max: 60 })}</div><div class="pa" style="margin-top:22px;justify-content:space-between">${live ? `<a class="tx" href="/equipe/${esc(m.id)}" target="_blank" rel="noopener">Voir la page en ligne ↗</a>` : '<span></span>'}<button type="button" class="tx red" data-act="rmPerson">Retirer de l’équipe</button></div></section></div>`;
 }
@@ -834,6 +835,7 @@ V.addEventListener('click', async e => {
   else if (act === 'codesDone') { codes = null; render(true); }
   else if (act === 'takeVersion') takeVersion(b);
   else if (act === 'lang') { lang = b.dataset.l; render(true); if (!reduce) $$('#view .ef,#view .mt-w').forEach(e => rise(e, 0, '0 14px')); $(`[data-act="lang"][data-l="${lang}"]`)?.focus(); }
+  else if (act === 'crop') cropField(b, o, b.dataset.crop);
   else if (act === 'pick') (b.closest('section,[class^="ed-p"]') || V).querySelector('.dz input').click();
   else if (act === 'draftYes') { data = bkAdopt(offered.data); offered = null; data.method ||= JSON.parse(saved).method; render(); toast('Brouillon repris.'); }
   else if (act === 'draftNo') { offered = null; store.set(DRAFT, null); render(true); }
@@ -945,6 +947,68 @@ const first = f => new Promise(done => {
   v.onseeked = async () => { try { const s = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); let b = await new Promise(r => c.toBlob(r, 'image/webp', .82)); if (!b || b.type !== 'image/webp') b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); end(b ? await send(b, b.type) : null); } catch (_) { end(null); } };
   v.src = u;
 });
+
+/* ---------- crop: a frame on the picture, sent again as a new picture (the old one is kept until the change is final, so it can be taken back) ---------- */
+const CROPS = [['', 'Libre'], ['o', 'D’origine'], ['1:1', '1:1'], ['4:5', '4:5'], ['3:2', '3:2'], ['16:9', '16:9']];
+function cropper(id) {
+  const d = $('#crop'), img = $('#cropI'), w = $('.cr-w', d), f = $('.cr-f', d), px = $('#cropPx'), R = $('#cropR');
+  R.querySelectorAll('label').forEach(l => l.remove());
+  R.insertAdjacentHTML('beforeend', CROPS.map(([v, n], i) => `<label><input type="radio" name="crop" value="${v}"${i ? '' : ' checked'}><span><b>${n}</b></span></label>`).join(''));
+  return new Promise(done => {
+    let NW = 1, NH = 1, r = 0, c = { x: 0, y: 0, w: 1, h: 1 }, ok = false; const MIN = 24; // px of the picture, at least
+    const mw = () => Math.min(1, MIN / NW), mh = () => Math.min(1, MIN / NH), hOf = W => W * NW / (NH * r), wOf = H => H * NH * r / NW;
+    const m = $('.cr-m', d), draw = () => { const s = { left: c.x * 100 + '%', top: c.y * 100 + '%', width: c.w * 100 + '%', height: c.h * 100 + '%' }; Object.assign(f.style, s); Object.assign(m.style, s); px.textContent = `${Math.round(c.w * NW)} × ${Math.round(c.h * NH)} px`; };
+    /* the largest frame of that format around the same middle */
+    const fit = () => { if (!r) return; const cx = c.x + c.w / 2, cy = c.y + c.h / 2; let W = 1, H = hOf(1); if (H > 1) { H = 1; W = wOf(1); } c = { w: W, h: H, x: clamp(cx - W / 2, 0, 1 - W), y: clamp(cy - H / 2, 0, 1 - H) }; };
+    const all = () => { c = { x: 0, y: 0, w: 1, h: 1 }; fit(); draw(); };
+    R.onchange = e => { const v = e.target.value; r = v === 'o' ? NW / NH : v ? v.split(':').reduce((a, b) => a / b) : 0; fit(); draw(); };
+    /* with the pointer: the middle moves it, a corner sizes it (the opposite corner stays), elsewhere a new frame is drawn */
+    w.onpointerdown = e => {
+      if (e.button) return; e.preventDefault(); const h = e.target.dataset?.h, B = img.getBoundingClientRect(), at = q => [clamp((q.clientX - B.left) / B.width, 0, 1), clamp((q.clientY - B.top) / B.height, 0, 1)];
+      const s = { ...c }, [x0, y0] = at(e), move = e.target === f;
+      const nx = h ? (h[1] === 'w' ? s.x + s.w : s.x) : x0, ny = h ? (h[0] === 'n' ? s.y + s.h : s.y) : y0;
+      const mv = q => {
+        const [qx, qy] = at(q);
+        if (move) { c.x = clamp(s.x + qx - x0, 0, 1 - s.w); c.y = clamp(s.y + qy - y0, 0, 1 - s.h); }
+        else {
+          const sx = qx >= nx ? 1 : -1, sy = qy >= ny ? 1 : -1, rw = sx > 0 ? 1 - nx : nx, rh = sy > 0 ? 1 - ny : ny; let W = Math.abs(qx - nx), H = Math.abs(qy - ny);
+          if (r) { if (W > wOf(H)) W = wOf(H); else H = hOf(W); W = Math.max(W, mw(), wOf(mh())); H = hOf(W); if (W > rw) { W = rw; H = hOf(W); } if (H > rh) { H = rh; W = wOf(H); } }
+          else { W = clamp(W, Math.min(mw(), rw), rw); H = clamp(H, Math.min(mh(), rh), rh); }
+          c = { w: W, h: H, x: sx > 0 ? nx : nx - W, y: sy > 0 ? ny : ny - H };
+        }
+        draw();
+      };
+      const end = () => { w.classList.remove('on'); removeEventListener('pointermove', mv); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); if (c.w < mw() || c.h < mh()) { c = s; draw(); } };
+      w.classList.add('on'); addEventListener('pointermove', mv); addEventListener('pointerup', end); addEventListener('pointercancel', end); f.focus({ preventScroll: true });
+    };
+    /* with the keys: the arrows move it, with Shift they size it (Alt: finer) */
+    f.onkeydown = e => {
+      const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return; e.preventDefault(); const st = e.altKey ? .002 : .02;
+      if (e.shiftKey) { let W = c.w + (k[0] || -k[1]) * st, H; if (r) { W = Math.max(W, mw(), wOf(mh())); H = hOf(W); } else { W = k[0] ? Math.max(W, mw()) : c.w; H = k[1] ? Math.max(c.h + k[1] * st, mh()) : c.h; } if (c.x + W > 1.0001 || c.y + H > 1.0001) return; c.w = W; c.h = H; }
+      else { c.x = clamp(c.x + k[0] * st, 0, 1 - c.w); c.y = clamp(c.y + k[1] * st, 0, 1 - c.h); }
+      draw();
+    };
+    $('[data-c="all"]', d).onclick = all;
+    $('#cropN').onclick = () => d.close();
+    $('#cropY').onclick = () => { ok = true; d.close(); };
+    d.onclick = e => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) d.close(); };
+    d.onclose = async () => {
+      w.onpointerdown = f.onkeydown = R.onchange = d.onclose = null; if (!ok || (c.w > .999 && c.h > .999)) { img.removeAttribute('src'); return done(null); }
+      const cv = document.createElement('canvas'), sw = Math.max(1, Math.round(c.w * NW)), sh = Math.max(1, Math.round(c.h * NH)); cv.width = sw; cv.height = sh; const k = cv.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(img, Math.round(c.x * NW), Math.round(c.y * NH), sw, sh, 0, 0, sw, sh);
+      let b = await new Promise(q => cv.toBlob(q, 'image/webp', .96)); if (!b || b.type !== 'image/webp') b = await new Promise(q => cv.toBlob(q, 'image/png'));
+      img.removeAttribute('src'); done(b);
+    };
+    img.onload = () => { img.onload = img.onerror = null; NW = img.naturalWidth || 1; NH = img.naturalHeight || 1; r = 0; all(); d.showModal(); f.focus({ preventScroll: true }); };
+    img.onerror = () => { img.onload = img.onerror = null; toast('Image illisible.', true); done(null); };
+    img.src = imgURL(id);
+  });
+}
+const croppable = id => !!id && !isVideo(id) && !isGif(id);
+/* the picture of a field: main image, portrait, step of the method */
+async function cropField(b, o, k) {
+  const x = o[k], blob = await cropper(x); if (!blob) return; const z = (b.closest('section,[class^="ed-p"]') || V).querySelector('.dz'), was = JSON.stringify(data), here = route.join('/');
+  z?.classList.add('busy'); try { const id = await picture(blob, p => z?.style.setProperty('--u', p), k === 'media' ? 3840 : 2800), m = facts.get(id); if (m) m.from = 0; o[k] = id; const t = `Image rognée : ${gain([id])}.`; if (route.join('/') === here) changed(t, was, [x]); else { touched(); toast(t); } } catch (e) { z?.classList.remove('busy'); fail(e); }
+}
 
 /* ---------- start ---------- */
 async function start() {
