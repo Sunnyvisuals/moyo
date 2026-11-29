@@ -115,11 +115,12 @@ function frame(t) {
     else { const vx = look[0] - e.x, vy = look[1] - e.y, d = Math.hypot(vx, vy) || 1, k = d / Math.hypot(d, R * 1.15); gx = vx / d * k * ax; gy = vy / d * k * ay; }
     const f = 1 - Math.exp(-(stare ? 16 : 11) * dt); e.gx += (gx - e.gx) * f; e.gy += (gy - e.gy) * f;
     const pd = (hot ? 1.28 : 1) * (dir > 0 ? 1.25 : 1) * (j > 0 && j < 1 ? 1.15 : 1); e.pd += (pd - e.pd) * (1 - Math.exp(-7 * dt));
-    // arrival: the dots fall into the letters
+    // arrival: the dots fall into the letters, on twos like every point of the site (the gaze stays fluid)
+    const ta = Math.floor(t / 83) * 83;
     let ox = 0, oy = 0, sc = 1, here = 1;
-    if (!from) { const u = clamp((t - dropT - i * 150) / 1150); if (u < 1) { oy = (1 - bounce(u)) * -1.5 * FS; here = 0; } }
-    else if (i) { const u = clamp((t - dropT) / GO), k = io(u); if (u < 1) { ox = (from[0] - e.x) * (1 - k); oy = (from[1] - e.y) * (1 - k) - Math.sin(k * Math.PI) * FS * .2; sc = (from[2] / (2 * PR) * (1 - k) + k) * (1 - Math.pow(1 - clamp((t - dropT + UP) / 340), 3)); here = k * k; } }
-    else { const u = clamp((t - dropT - GO - 60) / JUMP); if (u < 1) { ox = (eyes[1].x - e.x) * (1 - u); oy = -4 * u * (1 - u) * FS * .42; sc = u > 0 ? 1 : 0; here = u * u; } }
+    if (!from) { const u = clamp((ta - dropT - i * 150) / 1150); if (u < 1) { oy = (1 - bounce(u)) * -1.5 * FS; here = 0; } }
+    else if (i) { const u = clamp((ta - dropT) / GO), k = io(u); if (u < 1) { here = 0; ox = (from[0] - e.x) * (1 - k); oy = (from[1] - e.y) * (1 - k) - Math.sin(k * Math.PI) * FS * .2; sc = (from[2] / (2 * PR) * (1 - k) + k) * (1 - Math.pow(1 - clamp((ta - dropT + UP) / 340), 3)); here = k * k; } }
+    else { const u = clamp((ta - dropT - GO - 60) / JUMP); if (u < 1) { ox = (eyes[1].x - e.x) * (1 - u); oy = -4 * u * (1 - u) * FS * .42; sc = u > 0 ? 1 : 0; here = u * u; } }
     e.el.style.setProperty('--lid', (from && t < dropT + GO + JUMP + 60 ? 1 : e.lid).toFixed(3));
     e.pu.style.setProperty('--gx', (e.gx * here + ox).toFixed(2) + 'px'); e.pu.style.setProperty('--gy', (e.gy * here + oy).toFixed(2) + 'px'); e.pu.style.setProperty('--pd', (e.pd * sc).toFixed(3));
   });
