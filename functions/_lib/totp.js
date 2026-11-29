@@ -29,7 +29,7 @@ export const MOST = 4;
 /* the devices of a second step; the first ones were kept as a single key, without a list */
 export const devicesOf = t => !t ? [] : t.devices || [{ id: 'd1', name: 'Premier appareil', secret: t.secret, last: t.last, at: 0 }];
 
-export async function codeAt(secret, step) {
+async function codeAt(secret, step) {
   const key = await crypto.subtle.importKey('raw', unbase32(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
   const count = new Uint8Array(8); new DataView(count.buffer).setUint32(4, step); new DataView(count.buffer).setUint32(0, Math.floor(step / 2 ** 32));
   const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, count)), o = h[19] & 15;
