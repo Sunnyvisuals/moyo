@@ -15,7 +15,7 @@ if (!mode) { free(); return drawn(); }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const io = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out = t => 1 - Math.pow(1 - t, 4);
 let hurry = false, layer = null, title = null, mark = null;
-const tween = (ms, ease, fn) => new Promise(done => { const t0 = performance.now(); const f = t => { const u = hurry ? 1 : Math.min(1, (t - t0) / ms); fn(ease(u)); u < 1 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); });
+const tween = (ms, ease, fn, twos) => new Promise(done => { const t0 = performance.now(); const f = t => { const e = t - t0, u = hurry || e >= ms ? 1 : Math.min(1, (twos ? Math.floor(e / 83) * 83 : e) / ms); fn(ease(u)); u < 1 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); }); // twos: held in steps of 83 ms, like the drawings of an anime
 function end() {
   root.classList.remove('load', 'enter'); hold(false);
   if (layer) layer.remove();
@@ -44,9 +44,9 @@ async function enter() {
   layer = document.createElement('div'); layer.className = 'kl'; document.body.appendChild(layer);
   root.classList.remove('enter');
   const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 4;
-  await tween(860, t => 1 - Math.pow(1 - t, 3.2), u => { layer.style.clipPath = `circle(${(r1 + (R - r1) * (1 - u)).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`; });
+  await tween(860, t => 1 - Math.pow(1 - t, 3.2), u => { layer.style.clipPath = `circle(${(r1 + (R - r1) * (1 - u)).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`; }, true);
   end();
-  if (mark) mark.animate([{ scale: 1.7 }, { scale: 1 }], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' });
+  if (mark) mark.animate([{ scale: 1.7 }, { scale: 1 }], { duration: 620, easing: (window.moyoTwos ? moyoTwos(620, [.16, 1, .3, 1]) : 'cubic-bezier(.16,1,.3,1)') });
 }
 
 async function load() {
@@ -85,15 +85,15 @@ async function load() {
   dig.animate([{ translate: '0 0' }, { translate: '0 -125%' }], { duration: hurry ? 1 : 760, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' });
   const x0 = px, y0 = py, sx = rows[0].l, sy = rows[0].base - d;
   free(); // the rest of the first screen arrives while the sentence is being written
-  await tween(900, io, u => put(x0 + (sx - x0) * u, y0 + (sy - y0) * u - Math.sin(u * Math.PI) * fs * .5));
+  await tween(900, io, u => put(x0 + (sx - x0) * u, y0 + (sy - y0) * u - Math.sin(u * Math.PI) * fs * .5), true);
   // it draws
   for (let i = 0; i < rows.length; i++) {
     const o = rows[i], last = i === rows.length - 1, len = o.r - o.l, ms = 720 + len / innerWidth * 1150; // slow enough to be watched
-    await tween(ms, last ? out : io, u => { const x = o.l + len * u; ws[i] = x + (u >= 1 && !last ? fs : d * .5); cut(ws); put(x, o.base - d); });
-    if (!last) { const n = rows[i + 1], xa = o.r, ya = o.base - d, xb = n.l, yb = n.base - d; await tween(520, io, u => put(xa + (xb - xa) * u, ya + (yb - ya) * u)); }
+    await tween(ms, last ? out : io, u => { const x = o.l + len * u; ws[i] = x + (u >= 1 && !last ? fs : d * .5); cut(ws); put(x, o.base - d); }, true);
+    if (!last) { const n = rows[i + 1], xa = o.r, ya = o.base - d, xb = n.l, yb = n.base - d; await tween(520, io, u => put(xa + (xb - xa) * u, ya + (yb - ya) * u), true); }
   }
   put(m.left, m.top);
-  const b = mark; end(); b.animate([{ scale: 1.9 }, { scale: 1 }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' });
+  const b = mark; end(); b.animate([{ scale: 1.9 }, { scale: 1 }], { duration: 700, easing: (window.moyoTwos ? moyoTwos(700, [.16, 1, .3, 1]) : 'cubic-bezier(.16,1,.3,1)') });
 }
 
 /* ---------- the home: tout part d\u2019un point ----------
@@ -124,7 +124,7 @@ async function drop(blue) {
   const drip = goutte(layer, P, r0, KL, getComputedStyle(root).getPropertyValue('--bg').trim() || '#FAFAF8');
   if (blue) { // coming from a link: the screen is blue, and it closes on the point, which then lands
     drip.still(); const kl = document.createElement('div'); kl.className = 'kl'; layer.appendChild(kl); root.classList.remove('enter');
-    await tween(900, t => 1 - Math.pow(1 - t, 3.2), u => { kl.style.clipPath = `circle(${(r0 + (far + 4 - r0) * (1 - u)).toFixed(1)}px at ${P[0].toFixed(1)}px ${P[1].toFixed(1)}px)`; });
+    await tween(900, t => 1 - Math.pow(1 - t, 3.2), u => { kl.style.clipPath = `circle(${(r0 + (far + 4 - r0) * (1 - u)).toFixed(1)}px at ${P[0].toFixed(1)}px ${P[1].toFixed(1)}px)`; }, true);
     kl.remove();
   } else { // a drop gathers under the top of the screen, lets go and falls
     drip.fall(0); root.classList.remove('load');

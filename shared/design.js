@@ -8,6 +8,18 @@
 
    Keep `export` on the last line only. */
 
+/* On twos: the motion of a point or a circle is held in steps of 83 ms, like the drawings of an anime (12 a second); its curve keeps its shape.
+   twos() turns an easing into a linear() made of steps; twosKF() writes keyframes that jump from one drawing to the next. */
+const bez = (x1, y1, x2, y2) => t => { let lo = 0, hi = 1, a = t; for (let i = 0; i < 26; i++) { a = (lo + hi) / 2; if (3 * (1 - a) ** 2 * a * x1 + 3 * (1 - a) * a * a * x2 + a ** 3 < t) lo = a; else hi = a; } return 3 * (1 - a) ** 2 * a * y1 + 3 * (1 - a) * a * a * y2 + a ** 3; };
+const lin = s => { const p = s.split(',').map(q => q.trim().split(/\s+/)).map(([v, at]) => [+v, at == null ? null : parseFloat(at) / 100]); p[0][1] ??= 0; p[p.length - 1][1] ??= 1;
+  for (let i = 1; i < p.length; i++) if (p[i][1] == null) { let j = i; while (p[j][1] == null) j++; for (let k = i; k < j; k++) p[k][1] = p[i - 1][1] + (p[j][1] - p[i - 1][1]) * (k - i + 1) / (j - i + 1); }
+  return t => { for (let i = 1; i < p.length; i++) if (t <= p[i][1]) { const [v0, t0] = p[i - 1], [v1, t1] = p[i]; return t1 > t0 ? v0 + (v1 - v0) * (t - t0) / (t1 - t0) : v1; } return p[p.length - 1][0]; }; };
+const twos = (ms, f) => { const n = Math.max(2, Math.round(ms / 83)), o = []; for (let i = 0; i < n; i++) { const v = +f((i + 1) / n).toFixed(4); o.push(`${v} ${(i / n * 100).toFixed(2)}%`, `${v} ${((i + 1) / n * 100).toFixed(2)}%`); } return `linear(${o.join(',')})`; };
+const twosKF = (name, ms, f) => { const n = Math.max(2, Math.round(ms / 83)); let o = ''; for (let i = 0; i <= n; i++) o += `${(i / n * 100).toFixed(2)}%{${f(Math.min(1, (i + 1) / n))};animation-timing-function:steps(1,end)}`; return `@keyframes ${name}{${o}}`; };
+const EASE = bez(.16, 1, .3, 1), IO = bez(.76, 0, .24, 1);
+const FALL = lin('0,.0157,.0625,.1406,.25,.3906,.5625,.7656,1 36.4%,.8906 45.5%,.8125 50%,.7656 54.5%,.75 59%,.7656 63.6%,.8125 68.2%,.8906 72.7%,1 77.3%,.9531,.9375 86.4%,.9531,1 95.5%,.9844,1'); // a point that falls and bounces
+const hopY = t => t < .28 ? -.5 * EASE(t / .28) : t < .62 ? -.5 + .5 * bez(.5, 0, .9, .5)((t - .28) / .34) : t < .78 ? -.11 * bez(.1, .5, .5, 1)((t - .62) / .16) : -.11 + .11 * bez(.5, 0, .9, .5)((t - .78) / .22);
+
 const DESIGN_CSS = `
 @font-face{font-family:"Hanken Grotesk";src:url(/fonts/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root{
@@ -80,7 +92,7 @@ p,.r-desc{text-wrap:pretty}
 .k{color:var(--klein)}
 /* the dot: it ends the titles, loads the pages, is the cursor, shows the way, and looks at you in the footer */
 html.js .sec .dot b{opacity:0;translate:0 -1.35em}
-html.js .sec .dot.in b{opacity:1;translate:0 0;transition:opacity .15s ease .2s,translate 1.05s linear(0,.0157,.0625,.1406,.25,.3906,.5625,.7656,1 36.4%,.8906 45.5%,.8125 50%,.7656 54.5%,.75 59%,.7656 63.6%,.8125 68.2%,.8906 72.7%,1 77.3%,.9531,.9375 86.4%,.9531,1 95.5%,.9844,1) .2s}
+html.js .sec .dot.in b{opacity:1;translate:0 0;transition:opacity .15s ease .2s,translate 1.05s ${twos(1050, FALL)} .2s}
 @media (prefers-reduced-motion:reduce){html.js .sec .dot b{opacity:1;translate:0 0}}
 html.js.calm .sec .dot b{opacity:1;translate:0 0}
 .dot b{display:inline-block;width:.155em;aspect-ratio:1;margin-left:.075em;border-radius:50%;background:var(--klein)}
@@ -122,23 +134,23 @@ html.stack main>.mth.live{--pt:calc(var(--sec) - var(--svo,0px));margin-top:0;sc
    row, like the names and the next stop: the word rolls and turns blue (roll.js). */
 .btn{--c:var(--klein);position:relative;display:inline-flex;align-items:baseline;min-height:44px;padding:.5em 0;font-size:var(--fs-lead);font-weight:700;letter-spacing:-.034em;line-height:1.3;color:var(--ink);background:linear-gradient(currentColor,currentColor) 0 calc(50% + .72em)/100% 2px no-repeat;transition:color .35s,background-size .7s var(--ease),opacity .4s}
 .btn i.ar{flex:none;width:.22em;height:.22em;margin-left:.1em;border-radius:50%;background:var(--c)}
-@media (hover:hover){.btn:hover:not(:disabled){color:var(--c);background-size:0 2px;background-position:100% calc(50% + .72em)}.btn:hover:not(:disabled) i.ar{animation:hop .95s var(--ease)}}
-@keyframes hop{0%{translate:0 0}28%{translate:0 -.5em;animation-timing-function:cubic-bezier(.5,0,.9,.5)}62%{translate:0 0;animation-timing-function:cubic-bezier(.1,.5,.5,1)}78%{translate:0 -.11em;animation-timing-function:cubic-bezier(.5,0,.9,.5)}100%{translate:0 0}}
+@media (hover:hover){.btn:hover:not(:disabled){color:var(--c);background-size:0 2px;background-position:100% calc(50% + .72em)}.btn:hover:not(:disabled) i.ar{animation:hop .95s linear}}
+${twosKF('hop', 950, t => `translate:0 ${hopY(t).toFixed(3)}em`)}
 .btn:active:not(:disabled){opacity:.6}
 .btn:disabled{opacity:.4;cursor:progress}
 /* the sentence of the form: three points while something is missing, one when it is complete */
 .send{display:flex;align-items:baseline;padding-top:0;border-bottom:1px solid rgb(18 18 20 / .3);text-align:left}
 .send .nm{flex:none}
 .send .f-dots{display:inline-flex;gap:.085em;margin:0 0 0 .085em;font-size:var(--fs-xl);line-height:1}
-.send .f-dots i{width:.155em;height:.155em;border-radius:50%;box-shadow:none;background:rgb(18 18 20 / .17);translate:none;scale:1;transition:background .5s,translate .8s var(--ease-io),opacity .3s}
+.send .f-dots i{width:.155em;height:.155em;border-radius:50%;box-shadow:none;background:rgb(18 18 20 / .17);translate:none;scale:1;transition:background .5s,translate .8s ${twos(800, IO)},opacity .3s}
 .send .f-dots i.ok{background:var(--klein)}
 .send .f-dots.full i{scale:1}
-.send .f-dots.full i:nth-child(1){translate:none;animation:full .8s var(--ease) .55s}
+.send .f-dots.full i:nth-child(1){translate:none;animation:full .8s linear .55s}
 .send .f-dots.full i:nth-child(2){translate:-.24em 0}.send .f-dots.full i:nth-child(3){translate:-.48em 0}
-@keyframes full{30%{scale:1.34}}
+${twosKF('full', 800, t => `scale:${(t < .3 ? 1 + .34 * EASE(t / .3) : 1.34 - .34 * EASE((t - .3) / .7)).toFixed(3)}`)}
 @media (hover:hover){.send:hover .f-dots i:nth-child(1){background:var(--klein)}.send:hover .f-dots:not(.full) i:nth-child(n+2){opacity:0}}
 .send.busy{color:var(--klein)}
-.send.busy .f-dots i,.send.busy .f-dots i:nth-child(n){opacity:1!important;background:var(--klein);translate:none;animation:busy 1s var(--ease-io) infinite}.send.busy .f-dots i:nth-child(2){animation-delay:.14s}.send.busy .f-dots i:nth-child(3){animation-delay:.28s}
+.send.busy .f-dots i,.send.busy .f-dots i:nth-child(n){opacity:1!important;background:var(--klein);translate:none;animation:busy 1s linear infinite}.send.busy .f-dots i:nth-child(2){animation-delay:.14s}.send.busy .f-dots i:nth-child(3){animation-delay:.28s}
 .send.busy::after{opacity:0}
 .send:disabled{cursor:progress}
 .send.sent>*{opacity:0;translate:0 -.18em;transition:opacity .35s,translate .5s var(--ease-io)}
@@ -192,7 +204,7 @@ html[lang=fr] [data-l=fr]:is(span,div,small),html[lang=en] [data-l=en]:is(span,d
 .chips label span::after{right:0;top:calc(50% - var(--o) / 2)}
 .chips label span::before{content:"";position:absolute;right:0;top:calc(50% - var(--o) / 2);width:var(--o);height:var(--o);border-radius:50%;background:var(--klein);opacity:0;translate:0 -1.5em;transition:opacity .16s ease,translate .3s var(--ease-io)}
 .chips :checked+span{background-size:100% 2px}
-.chips :checked+span::before{opacity:1;translate:0 0;transition:opacity .1s ease,translate .95s linear(0,.0157,.0625,.1406,.25,.3906,.5625,.7656,1 36.4%,.8906 45.5%,.8125 50%,.7656 54.5%,.75 59%,.7656 63.6%,.8125 68.2%,.8906 72.7%,1 77.3%,.9531,.9375 86.4%,.9531,1 95.5%,.9844,1)}
+.chips :checked+span::before{opacity:1;translate:0 0;transition:opacity .1s ease,translate .95s ${twos(950, FALL)}}
 .chips :checked+span b,.scale :checked+span b{background-position:0 0}
 .chips :checked+span::after{border-color:#0000}
 @media (hover:hover){
@@ -217,7 +229,7 @@ html[lang=fr] [data-l=fr]:is(span,div,small),html[lang=en] [data-l=en]:is(span,d
 .scale::before,.scale::after{content:"";grid-area:2/1/3/-1;align-self:start;margin-top:calc(var(--ly) - .5px);height:1px;background:rgb(18 18 20 / .3)}
 .scale::after{justify-self:start;width:calc((100% + var(--gut)) / 4 * var(--at));height:2px;margin-top:calc(var(--ly) - 1px);background:var(--klein);transition:width .9s cubic-bezier(.3,1.18,.4,1)}
 .scale-d{position:absolute;z-index:1;pointer-events:none;left:calc((100% + var(--gut)) / 4 * var(--at));top:calc(var(--h1) + var(--ly));translate:0 -50%;width:var(--dd);height:var(--dd);border-radius:50%;background:var(--klein);scale:0;
-  transition:left .9s cubic-bezier(.3,1.18,.4,1),top .8s cubic-bezier(.36,-.7,.4,1),width .9s var(--ease),height .9s var(--ease),scale .5s var(--ease)}
+  transition:left .9s ${twos(900, bez(.3, 1.18, .4, 1))},top .8s ${twos(800, bez(.36, -.7, .4, 1))},width .9s ${twos(900, EASE)},height .9s ${twos(900, EASE)},scale .5s ${twos(500, EASE)}}
 .scale:has(:checked) .scale-d{scale:1}
 .scale:has([value="5-15"]:checked){--at:1}.scale:has([value="15-40"]:checked){--at:2}.scale:has([value="gt40"]:checked){--at:3}
 .scale label:not(.tbd):has(~ label:not(.tbd) :checked) span::after{border-color:var(--klein)}
@@ -260,8 +272,8 @@ html[lang=fr] [data-l=fr]:is(span,div,small),html[lang=en] [data-l=en]:is(span,d
 .f-dots i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgb(18 18 20 / .35);transition:background .4s,box-shadow .4s,translate .9s var(--ease),scale .9s var(--ease)}
 .f-dots i.ok{background:var(--klein);box-shadow:none}
 .f-dots.full i:nth-child(1){translate:18px 0}.f-dots.full i:nth-child(3){translate:-18px 0}.f-dots.full i{scale:1.5}
-.f-dots.busy i{animation:busy 1s var(--ease-io) infinite}.f-dots.busy i:nth-child(2){animation-delay:.12s}.f-dots.busy i:nth-child(3){animation-delay:.24s}
-@keyframes busy{50%{opacity:.25;scale:.6}}
+.f-dots.busy i{animation:busy 1s linear infinite}.f-dots.busy i:nth-child(2){animation-delay:.12s}.f-dots.busy i:nth-child(3){animation-delay:.24s}
+${twosKF('busy', 1000, t => { const k = t < .5 ? IO(t / .5) : 1 - IO((t - .5) / .5); return `opacity:${(1 - .75 * k).toFixed(3)};scale:${(1 - .4 * k).toFixed(3)}`; })}
 .f-status{font-size:var(--fs-small);min-height:1.5em}
 .f-status.err{color:#B3261E}
 .f-status a{color:var(--ink)}.f-status a:hover{color:var(--klein)}
@@ -556,6 +568,8 @@ const headCommon = `${iconLinks}
 try{var D=document.documentElement,S=localStorage,q=new URLSearchParams(location.search).get('lang'),l='en';D.dataset.served=D.lang; /* /en is always in English; elsewhere: ?lang=, the choice made on the site, the language of the visitor. Robots read the page as it is. */
 if(D.lang!=='en'){l=/^(fr|en)$/.test(q)?q:S.getItem('hb-lang');if(q&&l===q)S.setItem('hb-lang',l);if(l!=='fr'&&l!=='en')l=/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)?'fr':((navigator.languages||[navigator.language||'fr']).find(x=>/^(fr|en)/i.test(x))||'en').slice(0,2).toLowerCase()}D.lang=l}catch(e){}
 try{if(localStorage.getItem('moyo-calm')==='1'){document.documentElement.classList.add('calm');const m=matchMedia.bind(window);window.matchMedia=x=>/prefers-reduced-motion: ?reduce/.test(x)?{matches:true,media:x,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:m(x)}}catch(e){}
+/* moyoTwos(ms, [x1,y1,x2,y2]): an easing held in steps of 83 ms, on twos like an anime (see twos() above); the plain curve where linear() is unknown */
+window.moyoTwos=function(ms,c){if(!CSS.supports('transition-timing-function','linear(0, 1)'))return c?'cubic-bezier('+c+')':'linear';var b=c?function(t){var l=0,h=1,a=t;for(var i=0;i<24;i++){a=(l+h)/2;if(3*(1-a)*(1-a)*a*c[0]+3*(1-a)*a*a*c[2]+a*a*a<t)l=a;else h=a}return 3*(1-a)*(1-a)*a*c[1]+3*(1-a)*a*a*c[3]+a*a*a}:function(t){return t},n=Math.max(2,Math.round(ms/83)),o=[];for(var i=0;i<n;i++){var v=+b((i+1)/n).toFixed(4);o.push(v+' '+(i/n*100).toFixed(2)+'%',v+' '+((i+1)/n*100).toFixed(2)+'%')}return'linear('+o.join(',')+')'};
 /* Page transitions can be cut short by a fast click: that is not an error. */
 /* what opens the page: the loading (first visit, reload), the dot closing on the title (coming from a link of the site), or nothing */
 try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var k=+sessionStorage.getItem('moyo-in')||0,n=performance.getEntriesByType('navigation')[0],o=document.referrer&&new URL(document.referrer).origin===location.origin,d=document.documentElement;sessionStorage.removeItem('moyo-in');

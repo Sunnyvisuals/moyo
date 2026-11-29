@@ -18,7 +18,7 @@ document.addEventListener('click', e => {
   const open = () => { b.remove(); box.querySelector('img')?.remove(); box.append(f); f.focus({ preventScroll: true }); };
   if (reduce) return open();
   const r = box.getBoundingClientRect(), x = e.clientX ? e.clientX - r.left : r.width / 2, y = e.clientY ? e.clientY - r.top : r.height / 2, R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)) + 4, k = document.createElement('i'); k.className = 'kl2'; box.append(k);
-  const c = n => `circle(${n}px at ${x}px ${y}px)`; k.animate([{ clipPath: c(0) }, { clipPath: c(R) }], { duration: 620, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished.then(() => {
+  const c = n => `circle(${n}px at ${x}px ${y}px)`; k.animate([{ clipPath: c(0) }, { clipPath: c(R) }], { duration: 620, easing: (window.moyoTwos ? moyoTwos(620, [.7, 0, .2, 1]) : 'cubic-bezier(.7,0,.2,1)'), fill: 'forwards' }).finished.then(() => {
     open(); let done = false; const away = () => { if (done) return; done = true; k.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease', fill: 'forwards' }).finished.then(() => k.remove()); }; f.addEventListener('load', away); setTimeout(away, 3500);
   });
 });

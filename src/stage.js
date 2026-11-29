@@ -5,6 +5,7 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return document.querySelectorAll('.sec .dot').forEach(d => d.classList.add('in'));
   const TARGETS = '.hero-top>*,.sec-h>.all,.all-m,.case .plate,.case .cap>*,.line>*,.mth:not(.live) .step,.defs>*,.names>li,.next,.crumbs,.ct-l>:not([data-ink]),.ct-form>*,.filters,main .sheet-g>*,main .bk .b,.fcol,.foot-base>*,.foot-note';
   const EASE = 'cubic-bezier(.16,1,.3,1)', TOP = .03, BOTTOM = .09; // margins of the stage, in screens
+  const tw = (ms, c) => window.moyoTwos ? moyoTwos(ms, c) : `cubic-bezier(${c})`; // the point of an empty picture comes on twos
   const st = document.createElement('style');
   st.textContent = `.stg{opacity:0;translate:0 26px;transition:opacity .5s ease,translate .6s ease}
 .stg.in{opacity:1;translate:none;transition:opacity 1.1s ease var(--sd,0ms),translate 1.3s ${EASE} var(--sd,0ms)}
@@ -15,8 +16,8 @@
 .stg.dv{opacity:1;translate:none;transition:none}
 .stg.pop{opacity:1;translate:none;background-color:rgb(239 239 236 / 0);transition:background-color .5s ease}
 .stg.pop.in{background-color:var(--tint);transition:background-color 1s ease calc(var(--sd,0ms) + .3s)}
-.stg.pop::after{scale:0;transition:scale .45s cubic-bezier(.64,0,.78,0),translate .55s cubic-bezier(.22,1,.36,1)}
-.stg.pop.in::after{scale:1;transition:scale 1.1s cubic-bezier(.16,1,.3,1) var(--sd,0ms),translate .55s cubic-bezier(.22,1,.36,1)}`;
+.stg.pop::after{scale:0;transition:scale .45s ${tw(450, [.64, 0, .78, 0])},translate .55s cubic-bezier(.22,1,.36,1)}
+.stg.pop.in::after{scale:1;transition:scale 1.1s ${tw(1100, [.16, 1, .3, 1])} var(--sd,0ms),translate .55s cubic-bezier(.22,1,.36,1)}`;
   document.head.appendChild(st);
 
   /* the final point of each section title falls when the title is there */

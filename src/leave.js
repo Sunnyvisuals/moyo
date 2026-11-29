@@ -13,7 +13,7 @@
     veil = document.createElement('div'); veil.className = 'kl'; veil.setAttribute('popover', 'manual'); document.body.appendChild(veil);
     try { veil.showPopover(); } catch (_) { veil.removeAttribute('popover'); } // above the menu
     const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 4, at = `at ${x.toFixed(0)}px ${y.toFixed(0)}px`;
-    veil.animate([{ clipPath: `circle(0px ${at})` }, { clipPath: `circle(${R.toFixed(0)}px ${at})` }], { duration: 560, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
+    veil.animate([{ clipPath: `circle(0px ${at})` }, { clipPath: `circle(${R.toFixed(0)}px ${at})` }], { duration: 560, easing: (window.moyoTwos ? moyoTwos(560, [.7, 0, .2, 1]) : 'cubic-bezier(.7,0,.2,1)'), fill: 'forwards' });
     setTimeout(() => { try { sessionStorage.setItem('moyo-in', String(Date.now())); } catch (_) {} location.href = href; }, 570);
   }
   document.addEventListener('click', e => {
@@ -38,8 +38,8 @@
     const v = document.createElement('div'); v.className = 'kl'; v.setAttribute('popover', 'manual'); v.setAttribute('aria-hidden', 'true'); document.body.appendChild(v); try { v.showPopover(); } catch (_) { v.removeAttribute('popover'); }
     const d = [...document.querySelectorAll('h1 .dot b,main h2 .dot b')].map(b => b.getBoundingClientRect()).find(r => r.width && r.top > 0 && r.bottom < innerHeight), ex = d ? d.left + d.width / 2 : innerWidth / 2, ey = d ? d.top + d.height / 2 : innerHeight / 2;
     const far = (x, y) => Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 4, c = (r, x, y) => `circle(${r.toFixed(0)}px at ${x.toFixed(0)}px ${y.toFixed(0)}px)`;
-    v.animate([{ clipPath: c(0, px, py) }, { clipPath: c(far(px, py), px, py) }], { duration: 620, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished
-      .then(() => v.animate([{ clipPath: c(far(ex, ey), ex, ey) }, { clipPath: c(0, ex, ey) }], { duration: 900, delay: 260, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }).finished).finally(() => v.remove());
+    v.animate([{ clipPath: c(0, px, py) }, { clipPath: c(far(px, py), px, py) }], { duration: 620, easing: (window.moyoTwos ? moyoTwos(620, [.7, 0, .2, 1]) : 'cubic-bezier(.7,0,.2,1)'), fill: 'forwards' }).finished
+      .then(() => v.animate([{ clipPath: c(far(ex, ey), ex, ey) }, { clipPath: c(0, ex, ey) }], { duration: 900, delay: 260, easing: (window.moyoTwos ? moyoTwos(900, [.16, 1, .3, 1]) : 'cubic-bezier(.16,1,.3,1)'), fill: 'both' }).finished).finally(() => v.remove());
   });
 
   /* ----- the project sheet ----- */

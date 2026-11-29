@@ -65,7 +65,7 @@ function frame(r, now) {
   if (r.dir > 0 && !r.ready) { r.p = Math.min(r.p, 0); if (now - r.t0 > 5000) return settle(r, true); }
   if (r.p >= 0 && r.ready) read(r);
   img.style.opacity = clamp((r.p - SEE) / FADE).toFixed(3);
-  if (now >= r.t0) draw(r, now);
+  if (now >= r.t0 && Math.floor(now / 83) !== r.k) { r.k = Math.floor(now / 83); draw(r, now); } // drawn on twos
   if (r.dir > 0 && r.p >= SEE + FADE) return settle(r, true);
   if (r.dir < 0 && r.p <= r.stop) { if (r.stop < 0) return settle(r, false); r.p = 0; r.dir = 0; draw(r, now); if (r.done) { const f = r.done; r.done = null; f(); } return; }
   r.raf = requestAnimationFrame(t => frame(r, t));

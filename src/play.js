@@ -41,7 +41,7 @@ function drop() {
   const a = trail[0], z = trail[trail.length - 1], dt = Math.max(.016, (performance.now() - a[0]) / 1000);
   b.vx = clamp((z[1] - a[1]) / dt, -3400, 3400); b.vy = clamp((z[2] - a[2]) / dt, -3400, 3400);
 }
-const put = () => { ball.style.transform = `translate3d(${(b.x - b.r).toFixed(2)}px,${(b.y - b.r).toFixed(2)}px,0)`; };
+let drawn = -1; const put = (now, smooth) => { const k = Math.floor((now || performance.now()) / 83); if (!smooth && k === drawn) return; drawn = k; ball.style.transform = `translate3d(${(b.x - b.r).toFixed(2)}px,${(b.y - b.r).toFixed(2)}px,0)`; };
 function hit(nx, ny, depth, k = .64) { b.x += nx * depth; b.y += ny * depth; const v = b.vx * nx + b.vy * ny; if (v < 0) { const e = v > -90 ? 0 : k; b.vx -= (1 + e) * v * nx; b.vy -= (1 + e) * v * ny; } }
 function move(dt) {
   b.vy += 2600 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
@@ -62,11 +62,11 @@ function frame(now) {
   const dt = Math.min(.033, (now - (last || now)) / 1000) || .016; last = now;
   if (home) { // it goes back to its place
     const u = Math.min(1, (now - home.t) / home.ms), k = io(u), [x, y] = centre();
-    b.x = home.x + (x - home.x) * k; b.y = home.y + (y - home.y) * k - Math.sin(k * Math.PI) * home.up; put();
-    if (u >= 1) { ball.remove(); ball = home = null; mark.style.opacity = mark.style.pointerEvents = ''; mark.animate([{ scale: 1.8 }, { scale: 1 }], { duration: 640, easing: 'cubic-bezier(.16,1,.3,1)' }); return; }
-  } else if (held) { const f = 1 - Math.exp(-34 * dt); b.x += (ptr[0] - b.x) * f; b.y += (ptr[1] - b.y) * f; put(); }
+    b.x = home.x + (x - home.x) * k; b.y = home.y + (y - home.y) * k - Math.sin(k * Math.PI) * home.up; put(now);
+    if (u >= 1) { ball.remove(); ball = home = null; mark.style.opacity = mark.style.pointerEvents = ''; mark.animate([{ scale: 1.8 }, { scale: 1 }], { duration: 640, easing: (window.moyoTwos ? moyoTwos(640, [.16, 1, .3, 1]) : 'cubic-bezier(.16,1,.3,1)') }); return; }
+  } else if (held) { const f = 1 - Math.exp(-34 * dt); b.x += (ptr[0] - b.x) * f; b.y += (ptr[1] - b.y) * f; put(now, true); } // in the hand it follows at once
   else {
-    let g = false; for (let i = 0; i < 5; i++) g = move(dt / 5) || g; put();
+    let g = false; for (let i = 0; i < 5; i++) g = move(dt / 5) || g; put(now); // in flight: on twos
     calm = g && Math.hypot(b.vx, b.vy) < 60 ? calm + dt : 0;
     if (calm > .3 || now - born > 7000) back();
   }
@@ -82,7 +82,7 @@ addEventListener('resize', () => { if (ball && !held) back(true); });
 /* the first screen of the home: if nobody does anything, a small hop */
 if (document.getElementById('top')) {
   let tries = 0, timer = 0;
-  const hop = () => { if (document.hidden || ball || tries++ > 2) return; mark.animate([{ translate: '0 0', easing: 'cubic-bezier(.2,.7,.3,1)' }, { translate: '0 -.55em', offset: .34, easing: 'cubic-bezier(.7,0,.8,.3)' }, { translate: '0 0', offset: .62, easing: 'cubic-bezier(.2,.7,.3,1)' }, { translate: '0 -.15em', offset: .8, easing: 'cubic-bezier(.7,0,.8,.3)' }, { translate: '0 0' }], { duration: 900 }); timer = setTimeout(hop, 9000); };
+  const hop = () => { if (document.hidden || ball || tries++ > 2) return; mark.animate([{ translate: '0 0', easing: 'cubic-bezier(.2,.7,.3,1)' }, { translate: '0 -.55em', offset: .34, easing: 'cubic-bezier(.7,0,.8,.3)' }, { translate: '0 0', offset: .62, easing: 'cubic-bezier(.2,.7,.3,1)' }, { translate: '0 -.15em', offset: .8, easing: 'cubic-bezier(.7,0,.8,.3)' }, { translate: '0 0' }], { duration: 900, easing: (window.moyoTwos ? moyoTwos(900, null) : 'linear') }); timer = setTimeout(hop, 9000); }; // on twos: the time is held in steps, each part keeps its own curve
   const stop = () => { clearTimeout(timer); ['scroll', 'pointerdown', 'keydown'].forEach(n => removeEventListener(n, stop)); tries = 9; };
   (window.moyoDrawn || Promise.resolve()).then(() => { timer = setTimeout(hop, 5200); ['scroll', 'pointerdown', 'keydown'].forEach(n => addEventListener(n, stop, { passive: true })); });
 }

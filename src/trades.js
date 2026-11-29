@@ -99,8 +99,10 @@ function frame(now) {
     VX[i] += ((p[0] - X[i]) * k - VX[i] * c) * dt; VY[i] += ((p[1] - Y[i]) * k - VY[i] * c) * dt; X[i] += VX[i] * dt; Y[i] += VY[i] * dt;
     const e = 1 - Math.exp(-9 * dt); R[i] += (p[2] - R[i]) * e; A[i] += (p[3] - A[i]) * e; B[i] += (p[4] - B[i]) * e;
   }
-  draw(); raf = requestAnimationFrame(frame);
+  const k = Math.floor(now / 83); if (k !== shown) { shown = k; draw(); } // drawn on twos, worked out at every frame
+  raf = requestAnimationFrame(frame);
 }
+let shown = -1;
 const go = () => { if (on && !raf && !reduce) { last = 0; raf = requestAnimationFrame(frame); } };
 function read(i) { if (i === cur || i < 0) return; cur = i; since = 0; LX.fill(9); rows.forEach((r, k) => r.classList.toggle('read', k === i)); place(); if (reduce) still(); }
 function middle() { // nothing under the pointer: the row in the middle of the screen
