@@ -22,6 +22,7 @@
   const TEXT = 'input:not([type=radio]):not([type=checkbox]):not([type=submit]):not([type=button]):not([type=file]),textarea,select,[contenteditable]';
   const st = document.createElement('style');
   st.textContent = `html.has-cur,html.has-cur *{cursor:none!important}
+html.has-cur .btn:hover:not(:disabled) i.ar{opacity:0;animation:none}
 html.has-cur :is(${TEXT}){cursor:text!important}
 .cur{view-transition-name:cur;position:fixed;inset:auto;left:0;top:0;width:128px;height:128px;margin:-64px 0 0 -64px;padding:0;border:0;overflow:visible;background:none;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2147483000;--c:#002FA7;--t:#FAFAF8;--e:#FAFAF8}
 .cur.on{opacity:1}
