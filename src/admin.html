@@ -17,7 +17,9 @@ html{scroll-padding-top:calc(var(--hdr) + 24px)}
 body{min-height:100vh;min-height:100svh}
 .lg-mark,.ab-mark{display:inline-flex;align-items:center;min-height:44px;font-size:clamp(1.5rem,calc(var(--t) * .0204),2.25rem);font-weight:700;letter-spacing:-.052em;line-height:1;margin-left:-.06em}
 .tx{display:inline-flex;align-items:center;gap:.4em;min-height:40px;font-size:var(--fs-small);font-weight:600;transition:color .3s}
-.tx:hover{color:var(--klein)}.tx.red:hover{color:var(--red)}.tx:disabled{opacity:.4;pointer-events:none}
+.tx:hover{color:var(--klein)}.tx.red:hover{color:var(--red)}
+.tx.ic{justify-content:center;width:44px;min-height:44px}.tx.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pa:has(>.ic){gap:0 2px;margin-left:-12px}.tx:disabled{opacity:.4;pointer-events:none}
 .btn.red{--c:var(--red)}
 .btn:disabled{opacity:.3;cursor:default}
 
