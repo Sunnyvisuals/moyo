@@ -317,7 +317,7 @@ ${twosKF('busy', 1000, t => { const k = t < .5 ? IO(t / .5) : 1 - IO((t - .5) / 
   .cases .cap>*{opacity:0;translate:0 20px;transition:opacity .25s ease,translate .3s ease}
   .cases .case.on .cap>*,.cases:not(:has(.on)) .case:first-child .cap>*{opacity:1;translate:0 0;transition:opacity .8s ease calc(.12s + var(--c,0) * 70ms),translate 1s var(--ease) calc(.12s + var(--c,0) * 70ms)}
   .cases .r-title{grid-column:1/7;text-box:trim-both cap alphabetic}
-  .cases .r-desc{--c:1;grid-column:7/-1;text-box:trim-start cap alphabetic}
+  .cases .r-desc{--c:1;grid-column:7/-1;max-width:52ch;text-box:trim-start cap alphabetic;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden} /* whole lines only, then "…": the full text is in the sheet */
   .cases .r-type{--c:2;grid-column:7/10;grid-row:2;align-self:end;text-box:trim-end cap alphabetic}
   .cases .r-meta{--c:3;grid-column:10/-1;grid-row:2;align-self:end;text-box:trim-end cap alphabetic}
 }
