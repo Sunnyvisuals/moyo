@@ -20,7 +20,10 @@ export async function onRequest(ctx) {
   if (url.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname)) { url.protocol = 'https:'; return Response.redirect(url.toString(), 301); }
   if (url.searchParams.has('projet') && PAGES[url.pathname]) return Response.redirect(new URL('/projets/' + encodeURIComponent(url.searchParams.get('projet')), url.origin).toString(), 301); // older addresses
   const draft = await draftOf(request, env, url), drawn = draft && await preview(ctx, url, draft);
-  let res = drawn || await next();
+  // a page is rebuilt from what is published (fresh, legal): the browser may not keep its copy on the word of the static file, which does not change when one publishes
+  const built = request.method === 'GET' && !/\.(?!html$)[a-z0-9]+$/i.test(url.pathname) && !url.pathname.startsWith('/api/');
+  let ask = request; if (built && (request.headers.has('If-None-Match') || request.headers.has('If-Modified-Since'))) { const q = new Headers(request.headers); q.delete('If-None-Match'); q.delete('If-Modified-Since'); ask = new Request(request, { headers: q }); }
+  let res = drawn || await next(ask);
   // the pictures that come with the site exist in AVIF, three times lighter, for the browsers that read it
   if (/^\/proj\/[\w-]+\.jpg$/.test(url.pathname) && env.ASSETS) {
     if ((request.headers.get('Accept') || '').includes('image/avif')) { const a = await env.ASSETS.fetch(new Request(new URL(url.pathname.replace(/jpg$/, 'avif'), url.origin), { method: 'GET' })); if (a.ok) { res = new Response(a.body, a); res.headers.set('Content-Type', 'image/avif'); } }
@@ -55,6 +58,7 @@ export async function onRequest(ctx) {
     h.set('X-Frame-Options', admin ? 'DENY' : 'SAMEORIGIN'); // the site can be framed by itself (the preview), the admin by no one
     h.set('Content-Security-Policy', admin ? CSP.admin : CSP.site);
     h.set('Cache-Control', drawn ? 'no-store' : 'no-cache');
+    h.delete('ETag'); h.delete('Last-Modified'); // see `built`: always the version of the moment
     if (drawn || url.searchParams.has('en-ligne')) h.set('X-Robots-Tag', 'noindex, nofollow');
   }
   if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/')) h.set('X-Robots-Tag', 'noindex, nofollow');
