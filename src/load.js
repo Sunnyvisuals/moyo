@@ -17,7 +17,7 @@ const io = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out = 
 let hurry = false, layer = null, title = null, mark = null;
 const tween = (ms, ease, fn, twos) => new Promise(done => { const t0 = performance.now(); const f = t => { const e = t - t0, u = hurry || e >= ms ? 1 : Math.min(1, (twos ? Math.floor(e / 83) * 83 : e) / ms); fn(ease(u)); u < 1 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); }); // twos: held in steps of 83 ms, like the drawings of an anime
 function end() {
-  root.classList.remove('load', 'enter'); hold(false);
+  root.classList.remove('load', 'enter', 'enter-w'); hold(false);
   if (layer) layer.remove();
   if (title) { title.style.clipPath = ''; title.style.color = ''; }
   if (mark) mark.style.visibility = '';
@@ -41,7 +41,7 @@ async function enter() {
   if (home() && scrollY < 20 && location.hash.length < 2) return drop(true);
   mark = findMark();
   const r = mark && mark.getBoundingClientRect(), x = r ? r.left + r.width / 2 : innerWidth / 2, y = r ? r.top + r.height / 2 : innerHeight / 2, r1 = r ? r.width / 2 : 0;
-  layer = document.createElement('div'); layer.className = 'kl'; document.body.appendChild(layer);
+  layer = document.createElement('div'); layer.className = root.classList.contains('enter-w') ? 'kl w' : 'kl'; document.body.appendChild(layer);
   root.classList.remove('enter');
   const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 4;
   await tween(860, t => 1 - Math.pow(1 - t, 3.2), u => { layer.style.clipPath = `circle(${(r1 + (R - r1) * (1 - u)).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`; }, true);
@@ -123,7 +123,7 @@ async function drop(blue) {
   mark.style.visibility = 'hidden'; hold(true); setTimeout(() => hold(false), 10000); // never held for good, whatever happens
   const drip = goutte(layer, P, r0, KL, getComputedStyle(root).getPropertyValue('--bg').trim() || '#FAFAF8');
   if (blue) { // coming from a link: the screen is blue, and it closes on the point, which then lands
-    drip.still(); const kl = document.createElement('div'); kl.className = 'kl'; layer.appendChild(kl); root.classList.remove('enter');
+    drip.still(); const kl = document.createElement('div'); kl.className = root.classList.contains('enter-w') ? 'kl w' : 'kl'; layer.appendChild(kl); root.classList.remove('enter');
     await tween(900, t => 1 - Math.pow(1 - t, 3.2), u => { kl.style.clipPath = `circle(${(r0 + (far + 4 - r0) * (1 - u)).toFixed(1)}px at ${P[0].toFixed(1)}px ${P[1].toFixed(1)}px)`; }, true);
     kl.remove();
   } else { // a drop gathers under the top of the screen, lets go and falls

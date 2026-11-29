@@ -512,13 +512,13 @@ html.is-dialog{overflow:hidden}
 
 /* ---------- Loading and page change (load.js, leave.js): the dot draws the title, or opens on the click and closes on the next title ---------- */
 html.load::before,html.enter::before{content:"";position:fixed;inset:0;z-index:2147482000;background:var(--bg)}
-html.enter::before{background:var(--klein)}
+html.enter::before{background:var(--klein)}html.enter.enter-w::before{background:var(--bg)}
 html.load,html.enter,html.hold{overflow:hidden}
 .ld{position:fixed;inset:0;z-index:2147482100;pointer-events:none;overflow:clip}
 .ld-d{position:absolute;left:0;top:0;border-radius:50%;background:var(--klein);will-change:translate}
 .ld-n{position:absolute;overflow:clip;line-height:1;font-size:var(--fs-hero);font-weight:700;letter-spacing:-.05em}
 .ld-n span{display:block}
-.kl{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;background:var(--klein);pointer-events:none;z-index:2147482200}
+.kl{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;background:var(--klein);pointer-events:none;z-index:2147482200}.kl.w{background:var(--bg)}
 
 /* ---------- Language: a short blur ---------- */
 @view-transition{navigation:auto;types:page}
@@ -572,8 +572,8 @@ try{if(localStorage.getItem('moyo-calm')==='1'){document.documentElement.classLi
 window.moyoTwos=function(ms,c){if(!CSS.supports('transition-timing-function','linear(0, 1)'))return c?'cubic-bezier('+c+')':'linear';var b=c?function(t){var l=0,h=1,a=t;for(var i=0;i<24;i++){a=(l+h)/2;if(3*(1-a)*(1-a)*a*c[0]+3*(1-a)*a*a*c[2]+a*a*a<t)l=a;else h=a}return 3*(1-a)*(1-a)*a*c[1]+3*(1-a)*a*a*c[3]+a*a*a}:function(t){return t},n=Math.max(2,Math.round(ms/83)),o=[];for(var i=0;i<n;i++){var v=+b((i+1)/n).toFixed(4);o.push(v+' '+(i/n*100).toFixed(2)+'%',v+' '+((i+1)/n*100).toFixed(2)+'%')}return'linear('+o.join(',')+')'};
 /* Page transitions can be cut short by a fast click: that is not an error. */
 /* what opens the page: the loading (first visit, reload), the dot closing on the title (coming from a link of the site), or nothing */
-try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var k=+sessionStorage.getItem('moyo-in')||0,n=performance.getEntriesByType('navigation')[0],o=document.referrer&&new URL(document.referrer).origin===location.origin,d=document.documentElement;sessionStorage.removeItem('moyo-in');
-if(Date.now()-k<8000)d.classList.add('enter');else if(n&&(n.type==='reload'||n.type==='navigate'&&!o))d.classList.add('load');setTimeout(function(){d.classList.remove('load','enter')},9000)}}catch(e){}
+try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var k=+sessionStorage.getItem('moyo-in')||0,n=performance.getEntriesByType('navigation')[0],o=document.referrer&&new URL(document.referrer).origin===location.origin,d=document.documentElement;sessionStorage.removeItem('moyo-in');var kw=sessionStorage.getItem('moyo-in-w');sessionStorage.removeItem('moyo-in-w');
+if(Date.now()-k<8000){d.classList.add('enter');if(kw)d.classList.add('enter-w')}else if(n&&(n.type==='reload'||n.type==='navigate'&&!o))d.classList.add('load');setTimeout(function(){d.classList.remove('load','enter','enter-w')},9000)}}catch(e){}
 for(const t of['pagereveal','pageswap'])addEventListener(t,e=>{const v=e.viewTransition;if(v){for(const p of[v.ready,v.finished,v.updateCallbackDone])p&&p.catch(()=>{});if(/Apple/.test(navigator.vendor))v.skipTransition()}});</script>`;
 
 /* Scripts of every page, in order. */

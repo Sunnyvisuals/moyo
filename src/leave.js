@@ -8,13 +8,13 @@
   const EASE = 'cubic-bezier(.5,0,.75,0)'; // accelerates away, the opposite of the entrance
   let veil = null;
 
-  function go(href, x, y) {
+  function go(href, x, y, white) { // white: from something blue (the menu), the circle is the paper, and the next page closes in paper too
     if (veil) return;
-    veil = document.createElement('div'); veil.className = 'kl'; veil.setAttribute('popover', 'manual'); document.body.appendChild(veil);
+    veil = document.createElement('div'); veil.className = white ? 'kl w' : 'kl'; veil.setAttribute('popover', 'manual'); document.body.appendChild(veil);
     try { veil.showPopover(); } catch (_) { veil.removeAttribute('popover'); } // above the menu
     const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 4, at = `at ${x.toFixed(0)}px ${y.toFixed(0)}px`;
     veil.animate([{ clipPath: `circle(0px ${at})` }, { clipPath: `circle(${R.toFixed(0)}px ${at})` }], { duration: 560, easing: (window.moyoTwos ? moyoTwos(560, [.7, 0, .2, 1]) : 'cubic-bezier(.7,0,.2,1)'), fill: 'forwards' });
-    setTimeout(() => { try { sessionStorage.setItem('moyo-in', String(Date.now())); } catch (_) {} location.href = href; }, 570);
+    setTimeout(() => { try { sessionStorage.setItem('moyo-in', String(Date.now())); if (white) sessionStorage.setItem('moyo-in-w', '1'); else sessionStorage.removeItem('moyo-in-w'); } catch (_) {} location.href = href; }, 570);
   }
   document.addEventListener('click', e => {
     if (reduce || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -25,7 +25,7 @@
     if (u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') && u.search === location.search) return; // same page: anchors scroll
     e.preventDefault();
     let x = e.clientX, y = e.clientY; if (!x && !y) { const r = a.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; } // keyboard
-    go(u.href, x, y);
+    go(u.href, x, y, !!a.closest('#menu,.flood'));
   });
   addEventListener('pageshow', e => { if (e.persisted && veil) { veil.remove(); veil = null; } }); // coming back from the back/forward cache
 
