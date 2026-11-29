@@ -189,7 +189,7 @@ function touched() { // something changed: the status, and the draft
 const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 const freeId = (base, list, except) => { let id = base || 'sans-titre', n = 2; while (list.some(x => x.id === id && x !== except)) id = base.slice(0, 56) + '-' + n++; return id; };
 const catName = id => data.categories.find(c => c.id === id)?.fr || '';
-const blank = p => !p.cover && !(p.images || []).length && !(p.blocks || []).length && !['fr', 'en'].some(l => Object.values(p[l] || {}).some(v => v && v.trim()));
+const blank = p => !p.cover && !(p.images || []).length && !(p.blocks || []).length && !['fr', 'en'].some(l => Object.values(p[l] || {}).some(v => v && v.trim())) && (!('c0' in p) || p.category === p.c0); // untouched: a project whose category was chosen is kept (its title is asked for)
 /* uploaded, then taken away before being published: removed from the storage now */
 /* a change of pictures can be taken back for eight seconds (the message, or Ctrl Z): what it took away is removed from the storage only after that */
 function changed(text, was, gone = []) { render(true); toast(text, false, () => { const now = imagesOf(data); data = JSON.parse(was); render(true); now.forEach(drop); }); const l = gone.filter(Boolean); if (l.length) setTimeout(() => data && l.forEach(drop), 9000); }
@@ -839,7 +839,7 @@ V.addEventListener('click', async e => {
   else if (act === 'pick') (b.closest('section,[class^="ed-p"]') || V).querySelector('.dz input').click();
   else if (act === 'draftYes') { data = bkAdopt(offered.data); offered = null; data.method ||= JSON.parse(saved).method; render(); toast('Brouillon repris.'); }
   else if (act === 'draftNo') { offered = null; store.set(DRAFT, null); render(true); }
-  else if (act === 'newProject') { const id = freeId('nouveau-projet', data.projects); data.projects.unshift({ id, year: String(new Date().getFullYear()), category: data.categories[0]?.id || '', featured: false, cover: null, images: [], blocks: [], fr: { title: '', type: '', role: '', place: '', desc: '' }, en: { title: '', type: '', role: '', place: '', desc: '' } }); lang = 'fr'; location.hash = 'projets/' + id; }
+  else if (act === 'newProject') { const id = freeId('nouveau-projet', data.projects); data.projects.unshift({ id, year: String(new Date().getFullYear()), category: data.categories[0]?.id || '', c0: data.categories[0]?.id || '', featured: false, cover: null, images: [], blocks: [], fr: { title: '', type: '', role: '', place: '', desc: '' }, en: { title: '', type: '', role: '', place: '', desc: '' } }); lang = 'fr'; location.hash = 'projets/' + id; }
   else if (act === 'newPerson') { const id = freeId('profil', data.team); data.team.push({ id, name: '', first: '', last: '', photo: null, fr: { role: '', bio: '', phrase: '' }, en: { role: '', bio: '', phrase: '' }, links: [] }); lang = 'fr'; location.hash = 'equipe/' + id; }
   else if (act === 'rmCover' || act === 'rmPhoto') { const was = JSON.stringify(data), k = act === 'rmCover' ? 'cover' : 'photo', x = o[k]; o[k] = null; changed(k === 'cover' ? 'Image principale retirée.' : 'Portrait retiré.', was, [x]); }
   else if (act === 'rmMedia') { const was = JSON.stringify(data), x = [o.media, o.poster]; o.media = o.poster = null; changed('Étape sans image.', was, x); }
