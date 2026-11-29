@@ -32,7 +32,7 @@ if (cat !== 'all' && !DATA.categories.some(c => c.id === cat)) cat = 'all';
 const visible = () => ALL.map((p, i) => i).filter(i => cat === 'all' || ALL[i].category === cat);
 
 function renderFilters() {
-  const btn = (id, label, n) => `<button type="button" data-cat="${escHTML(id)}" aria-pressed="${id === cat}"${n ? '' : ' disabled'}>${escHTML(label)}<span class="n">${n}</span></button>`;
+  const btn = (id, label, n) => `<button type="button" data-cat="${escHTML(id)}" aria-pressed="${id === cat}"${n ? '' : ' disabled'}>${escHTML(label)}</button>`; // how many: said once above the list (#count), not after each word
   filters.innerHTML = btn('all', lang === 'en' ? 'All' : 'Tous', ALL.length) +
     DATA.categories.map(c => btn(c.id, catLabel(DATA, c.id, lang), ALL.filter(p => p.category === c.id).length)).join('');
 }
