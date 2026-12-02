@@ -66,14 +66,14 @@ const ldPerson = (m, lang = 'fr', image) => ({ '@context': 'https://schema.org',
 
 /* ---------- the <head> of a page: title, description, languages, preview, place, structured data ---------- */
 const ROBOTS = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
-function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', image, robots, ld, alternates = true }) {
+function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', image, robots, ld, alternates = true, solo = false }) { // solo: the page exists only in French (its English one repeats it)
   const im = image || { ...SHARE, alt: SHARE.alt[lang] }, url = full(path, lang), T = ogTitle || title, D = og || desc;
   return [
     `<title>${at(title)}</title>`,
     desc && `<meta name="description" content="${at(desc)}">`,
     `<meta name="robots" content="${robots || ROBOTS}">`,
     alternates && `<link rel="canonical" href="${at(url)}">`,
-    alternates && `<link rel="alternate" hreflang="fr" href="${at(full(path, 'fr'))}">\n<link rel="alternate" hreflang="en" href="${at(full(path, 'en'))}">\n<link rel="alternate" hreflang="x-default" href="${at(full(path, 'fr'))}">`,
+    alternates && `<link rel="alternate" hreflang="fr" href="${at(full(path, 'fr'))}">${solo ? '' : `\n<link rel="alternate" hreflang="en" href="${at(full(path, 'en'))}">`}\n<link rel="alternate" hreflang="x-default" href="${at(full(path, 'fr'))}">`,
     path !== '/' && '<meta property="og:site_name" content="Moyo Studio">',
     `<meta property="og:title" content="${at(T)}">`,
     D && `<meta property="og:description" content="${at(D)}">`,
@@ -93,6 +93,8 @@ function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', i
 }
 /* A project that is still one of the examples of the start, or a biography still in lorem ipsum: shown to visitors, not given to search engines. */
 const sample = (p, seed) => { const s = ((seed && seed.projects) || []).find(x => x.id === p.id); return !!s && s.fr.title === (p.fr && p.fr.title) && s.fr.desc === (p.fr && p.fr.desc); };
+/* A project (its description) or a profile (its biography) written in French only: its English page shows the French words, so it is kept from search engines until it is translated. */
+const french = (p, k = 'desc') => !!(p.fr && String(p.fr[k] || '').trim()) && !(p.en && String(p.en[k] || '').trim());
 const waiting = m => /lorem ipsum/i.test((m.fr && m.fr.bio) || '') || /lorem ipsum/i.test((m.en && m.en.bio) || '');
 
-export { SITE, MAIL, SHARE, REGION, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, ROBOTS, local, full, ldHome, ldList, ldWork, ldPerson, head, sample, waiting };
+export { SITE, MAIL, SHARE, REGION, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, ROBOTS, local, full, ldHome, ldList, ldWork, ldPerson, head, sample, french, waiting };
