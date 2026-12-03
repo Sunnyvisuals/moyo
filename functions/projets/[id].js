@@ -7,7 +7,7 @@ import { richHTML, richWords, richShort } from '../../shared/rich.js';
 import { bkHTML } from '../../shared/blocks.js';
 import { DESIGN_CSS, headCommon, scripts } from '../../shared/design.js';
 import { CHROME_CSS, chromeHead, FOOTER_CSS, GLASS_CSS, footerHTML } from '../../shared/chrome.js';
-import { head, ldWork, sample, SITE } from '../../shared/seo.js';
+import { head, ldWork, sample, SITE, langsOf } from '../../shared/seo.js';
 
 const two = (fr, en) => `data-fr="${e(fr)}" data-en="${e(en || fr)}">${e(fr)}`;
 
@@ -21,7 +21,7 @@ export async function page({ params, env, request }, lang = 'fr') {
   const fact = (k, label, f, g) => f ? `<div><dt data-i="${k}">${label}</dt><dd ${two(f, g)}</dd></div>` : '';
   const L = lang === 'en' ? en : fr, pic = p.cover && new URL(imgURL(p.cover), origin).href, cut = /^\/proj\/(\w+)\.jpg$/.exec(p.cover || ''); // the pictures of the start exist cut for a preview
   const meta = head({ path: '/projets/' + encodeURIComponent(p.id), lang, title: [L.title, L.type].filter(Boolean).join(', ') + ' · Moyo Studio', ogTitle: L.title + ' · Moyo Studio', desc: richShort(L.desc), type: 'article',
-    image: cut ? { url: `${SITE}/og/${cut[1]}.jpg`, w: 1200, h: 630, alt: L.title } : pic ? { url: pic, alt: L.title } : undefined, robots: sample(p, seed) ? 'noindex,follow' : '', ld: ldWork(p, { ...L, desc: richWords(L.desc) }, pic, lang) });
+    image: cut ? { url: `${SITE}/og/${cut[1]}.jpg`, w: 1200, h: 630, alt: L.title } : pic ? { url: pic, alt: L.title } : undefined, robots: sample(p, seed) ? 'noindex,follow' : '', langs: langsOf(p), ld: ldWork(p, { ...L, desc: richWords(L.desc) }, pic, lang) });
 
   const html = `<!DOCTYPE html>
 <html lang="fr">
@@ -52,7 +52,7 @@ ${chromeHead(1)}
     </div>
   </div>
   <!--blocks-->${bkHTML(p.blocks, fr.title)}<!--/blocks-->
-  <div class="gallery">${(p.images || []).map(id => `<img src="${imgURL(id)}" alt="" loading="lazy" decoding="async">`).join('')}</div>
+  <div class="gallery">${(p.images || []).map((id, n) => `<img src="${imgURL(id)}" alt="${e(fr.title)}, image ${n + 2}" loading="lazy" decoding="async">`).join('')}</div>
   ${nx ? `<a class="nm-link g next" href="/projets/${e(nx.id)}"><span class="nm" ${two(txt(nx, 'fr').title, txt(nx, 'en').title)}</span><span class="nm-role q4" data-i="nextP">Projet suivant</span></a>` : ''}
 </main></div>
 ${footerHTML(data.team)}

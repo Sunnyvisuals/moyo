@@ -34,6 +34,6 @@ const richHTML = (s, h = 'h2') => richBlocks(s).map(b => {
 /* the words alone: cards, search engines, previews of links */
 const richWords = s => richBlocks(s).map(b => b.lines.join(', ')).join(' ').replace(/\[([^\[\]\n]+)\]\([^()\s]+\)/g, '$1').replace(/\*\*(?=\S)([^]*?\S)\*\*/g, '$1').replace(/==(?=\S)([^]*?\S)==/g, '$1').replace(/⁠/g, '').replace(/\s+/g, ' ').trim();
 /* … cut at a word */
-const richShort = (s, n = 220) => { const t = richWords(s); return t.length <= n ? t : t.slice(0, n).replace(/[\s,;:.]+\S*$/, '') + '…'; };
+const richShort = (s, n = 160) => { const t = richWords(s); return t.length <= n ? t : t.slice(0, n).replace(/[\s,;:.]+\S*$/, '') + '…'; };
 
 export { richHTML, richWords, richShort };

@@ -91,4 +91,4 @@ function bkHTML(list, title = '') {
   return `<div class="bk">${rows.map((r, i) => { const g = (r.find(b => b.gap) || {}).gap || ''; return `<div class="bk-r${words(r) || i && words(rows[i - 1]) ? ' r-words' : ''}${g ? ' r-' + g : ''}">${r.map(b => one(b, r)).join('')}</div>`; }).join('')}</div>`;
 }
 
-export { BK_TYPES, BK_RATIOS, BK_MAX, bkEmbed, bkClean, bkFiles, bkEmpty, bkRows, bkHTML };
+export { BK_RATIOS, BK_MAX, bkEmbed, bkClean, bkFiles, bkRows, bkHTML };

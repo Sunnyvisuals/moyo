@@ -66,20 +66,22 @@ const ldPerson = (m, lang = 'fr', image) => ({ '@context': 'https://schema.org',
 
 /* ---------- the <head> of a page: title, description, languages, preview, place, structured data ---------- */
 const ROBOTS = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
-function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', image, robots, ld, alternates = true }) {
-  const im = image || { ...SHARE, alt: SHARE.alt[lang] }, url = full(path, lang), T = ogTitle || title, D = og || desc;
+/* langs: the languages the page truly exists in. A project or a profile not yet translated has only French: its English address shows the French
+   words, so it points to the French page as the original and is not announced as an English version. */
+function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', image, robots, ld, alternates = true, langs = ['fr', 'en'] }) {
+  const im = image || { ...SHARE, alt: SHARE.alt[lang] }, T = ogTitle || title, D = og || desc, ln = langs.includes(lang) ? lang : langs[0], canon = full(path, ln);
   return [
     `<title>${at(title)}</title>`,
     desc && `<meta name="description" content="${at(desc)}">`,
     `<meta name="robots" content="${robots || ROBOTS}">`,
-    alternates && `<link rel="canonical" href="${at(url)}">`,
-    alternates && `<link rel="alternate" hreflang="fr" href="${at(full(path, 'fr'))}">\n<link rel="alternate" hreflang="en" href="${at(full(path, 'en'))}">\n<link rel="alternate" hreflang="x-default" href="${at(full(path, 'fr'))}">`,
+    alternates && `<link rel="canonical" href="${at(canon)}">`,
+    alternates && langs.length > 1 && `<link rel="alternate" hreflang="fr" href="${at(full(path, 'fr'))}">\n<link rel="alternate" hreflang="en" href="${at(full(path, 'en'))}">\n<link rel="alternate" hreflang="x-default" href="${at(full(path, 'fr'))}">`,
     path !== '/' && '<meta property="og:site_name" content="Moyo Studio">',
     `<meta property="og:title" content="${at(T)}">`,
     D && `<meta property="og:description" content="${at(D)}">`,
     `<meta property="og:type" content="${type}">`,
-    `<meta property="og:url" content="${at(url)}">`,
-    `<meta property="og:locale" content="${lang === 'en' ? 'en_GB' : 'fr_FR'}">\n<meta property="og:locale:alternate" content="${lang === 'en' ? 'fr_FR' : 'en_GB'}">`,
+    `<meta property="og:url" content="${at(canon)}">`,
+    `<meta property="og:locale" content="${ln === 'en' ? 'en_GB' : 'fr_FR'}">` + (langs.length > 1 ? `\n<meta property="og:locale:alternate" content="${ln === 'en' ? 'fr_FR' : 'en_GB'}">` : ''),
     `<meta property="og:image" content="${at(im.url)}">`,
     im.w && `<meta property="og:image:width" content="${im.w}">\n<meta property="og:image:height" content="${im.h}">`,
     im.alt && `<meta property="og:image:alt" content="${at(im.alt)}">`,
@@ -93,6 +95,8 @@ function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', i
 }
 /* A project that is still one of the examples of the start, or a biography still in lorem ipsum: shown to visitors, not given to search engines. */
 const sample = (p, seed) => { const s = ((seed && seed.projects) || []).find(x => x.id === p.id); return !!s && s.fr.title === (p.fr && p.fr.title) && s.fr.desc === (p.fr && p.fr.desc); };
+const langsOf = p => p.en && p.en.title ? ['fr', 'en'] : ['fr']; // a project: translated once it has its English title
+const langsOfM = m => !(m.fr && m.fr.bio) || (m.en && m.en.bio) ? ['fr', 'en'] : ['fr']; // a profile: once its biography is in English
 const waiting = m => /lorem ipsum/i.test((m.fr && m.fr.bio) || '') || /lorem ipsum/i.test((m.en && m.en.bio) || '');
 
-export { SITE, MAIL, SHARE, REGION, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, ROBOTS, local, full, ldHome, ldList, ldWork, ldPerson, head, sample, waiting };
+export { SITE, MAIL, SHARE, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, local, full, ldHome, ldList, ldWork, ldPerson, head, sample, waiting, langsOf, langsOfM };

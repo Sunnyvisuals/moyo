@@ -82,6 +82,8 @@ Tout est dans `shared/seo.js`, en deux langues ; `build.mjs` vérifie que les se
 - **Chaque page** a son titre, sa description, son adresse canonique, ses liens `hreflang` (français, anglais), son aperçu de lien et ses données structurées (studio, fondateurs, services, projets, profils, fil d'Ariane).
 - **Anglais** : `/en/…`, de vraies pages. Sur le site, changer de langue change l'adresse.
 - **Moteurs de réponse** : `robots.txt` les accueille, `/llms.txt` donne les faits en clair, toujours à jour avec l'admin.
+- **Pas encore traduit** : un projet sans titre anglais, ou un profil sans biographie anglaise, n’existe qu’en français pour les moteurs : sa page `/en/…` montre le français et renvoie vers la page française (canonique), sans `hreflang` anglais ni entrée anglaise dans le plan du site. Dans l’admin, « English » porte alors la mention « à traduire ».
+- **Profils** : la description vient des premiers mots de la biographie (160 signes), et la photo sert d’aperçu de lien.
 - **Attente** : les cinq projets d'exemple et les profils encore en lorem ipsum sont visibles mais en `noindex`, hors du plan du site et de `/llms.txt`. Ils y entrent dès qu'ils sont remplacés dans l'admin.
 - **Image de partage** : `assets/partage-2.png`, dessinée par `scripts/og.mjs`. Pour en changer, donner un nouveau nom de fichier (Discord garde l'ancienne image). Icônes et aperçus des projets : `scripts/icons.mjs`.
 - **Marque** : logo, photos de profil, bannières (LinkedIn, X, Facebook, YouTube) et modèles Instagram dans `marque/`, avec leur planche (`marque/planche.png`). Ils sont dessinés depuis la police, les couleurs et l'œil du site par `scripts/marque.mjs` (Playwright). Le site ne les sert pas.
