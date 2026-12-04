@@ -12,15 +12,15 @@ import { head, ldWork, sample, SITE } from '../../shared/seo.js';
 const two = (fr, en) => `data-fr="${e(fr)}" data-en="${e(en || fr)}">${e(fr)}`;
 
 /* lang: the language of the <head>; functions/en translates the rest */
-export async function page({ params, env, request }, lang = 'fr') {
+export async function page({ params, env }, lang = 'fr') {
   const data = await getData(env), list = data.projects || [];
   const i = list.findIndex(p => p.id === params.id);
   if (i < 0) return null;
-  const p = list[i], nx = list.length > 1 ? list[(i + 1) % list.length] : null, origin = new URL(request.url).origin;
+  const p = list[i], nx = list.length > 1 ? list[(i + 1) % list.length] : null;
   const fr = txt(p, 'fr'), en = txt(p, 'en'), kind = l => [catLabel(data, p.category, l), (l === 'en' ? en : fr).type].filter(Boolean).join(', ');
   const fact = (k, label, f, g) => f ? `<div><dt data-i="${k}">${label}</dt><dd ${two(f, g)}</dd></div>` : '';
-  const L = lang === 'en' ? en : fr, pic = p.cover && new URL(imgURL(p.cover), origin).href, cut = /^\/proj\/(\w+)\.jpg$/.exec(p.cover || ''); // the pictures of the start exist cut for a preview
-  const meta = head({ path: '/projets/' + encodeURIComponent(p.id), lang, title: [L.title, L.type].filter(Boolean).join(', ') + ' · Moyo Studio', ogTitle: L.title + ' · Moyo Studio', desc: richShort(L.desc), type: 'article',
+  const L = lang === 'en' ? en : fr, pic = p.cover && new URL(imgURL(p.cover), SITE).href, cut = /^\/proj\/(\w+)\.jpg$/.exec(p.cover || ''); // the pictures of the start exist cut for a preview
+  const meta = head({ path: '/projets/' + encodeURIComponent(p.id), lang, title: [L.title, L.type].filter(Boolean).join(', ') + ' · Moyo Studio', ogTitle: L.title + ' · Moyo Studio', desc: richShort(L.desc) || [L.title, kind(lang), L.place, p.year].filter(Boolean).join(', ') + (lang === 'en' ? '. A project by Moyo, creative studio on the French Riviera.' : '. Un projet de Moyo, studio créatif en Provence-Alpes-Côte d’Azur.'), type: 'article',
     image: cut ? { url: `${SITE}/og/${cut[1]}.jpg`, w: 1200, h: 630, alt: L.title } : pic ? { url: pic, alt: L.title } : undefined, robots: sample(p, seed) ? 'noindex,follow' : '', ld: ldWork(p, { ...L, desc: richWords(L.desc) }, pic, lang) });
 
   const html = `<!DOCTYPE html>

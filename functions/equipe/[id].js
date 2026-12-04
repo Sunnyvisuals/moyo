@@ -6,10 +6,10 @@ import { escHTML as e, imgURL, enBlock } from '../../shared/render.js';
 import { richHTML } from '../../shared/rich.js';
 import { DESIGN_CSS, headCommon, scripts } from '../../shared/design.js';
 import { CHROME_CSS, chromeHead, FOOTER_CSS, GLASS_CSS, footerHTML } from '../../shared/chrome.js';
-import { head, ldPerson, waiting } from '../../shared/seo.js';
+import { head, ldPerson, waiting, SITE } from '../../shared/seo.js';
 
 /* lang: the language of the <head>; functions/en translates the rest */
-export async function page({ params, env, request }, lang = 'fr') {
+export async function page({ params, env }, lang = 'fr') {
   const data = await getData(env);
   const team = data.team || [];
   const i = team.findIndex(m => m.id === params.id);
@@ -17,8 +17,9 @@ export async function page({ params, env, request }, lang = 'fr') {
   const m = team[i], next = team.length > 1 ? team[(i + 1) % team.length] : null;
   const fr = m.fr || {}, en = { role: m.en?.role || fr.role, bio: m.en?.bio || fr.bio };
   const L = lang === 'en' ? en : fr, what = lang === 'en' ? 'Moyo, creative studio based on the French Riviera.' : 'Moyo, studio créatif basé en Provence-Alpes-Côte d’Azur.';
-  const meta = head({ path: '/equipe/' + encodeURIComponent(m.id), lang, title: [m.name, L.role].filter(Boolean).join(', ') + ' · Moyo Studio', desc: `${[m.name, L.role].filter(Boolean).join(', ')}. ${what}`, type: 'profile',
-    robots: waiting(m) ? 'noindex,follow' : '', ld: ldPerson(m, lang, m.photo && new URL(imgURL(m.photo), request.url).href) });
+  const pic = m.photo && new URL(imgURL(m.photo), SITE).href; // the portrait, on the address of the site (as the canonical), is the preview of the link
+  const meta = head({ path: '/equipe/' + encodeURIComponent(m.id), lang, image: pic ? { url: pic, alt: m.name } : undefined, title: [m.name, L.role].filter(Boolean).join(', ') + ' · Moyo Studio', desc: `${[m.name, L.role].filter(Boolean).join(', ')}. ${what}`, type: 'profile',
+    robots: waiting(m) ? 'noindex,follow' : '', ld: ldPerson(m, lang, pic) });
 
   const html = `<!DOCTYPE html>
 <html lang="fr">

@@ -382,6 +382,7 @@ function arrive() {
 }
 
 function render(keep) {
+  { const a = document.activeElement; if (a && a !== document.body && $('#view').contains(a)) a.blur(); } // the field being typed in is taken first (its change can move the address), then the page is drawn again
   route = parse(); const V = $('#view'), y = scrollY;
   V.innerHTML = (offered ? `<div class="df"><p>Un brouillon du ${esc(when(offered.at))} n’a pas été publié.</p><button type="button" class="tx" data-act="draftYes">Le reprendre</button><button type="button" class="tx red" data-act="draftNo">L’oublier</button></div>` : '') + VIEWS[route[0]]();
   if (route[0] === 'projets' && !route[1]) sortable($('.rw', V), (a, b) => moved(data.projects, a, b)); if (route[0] === 'equipe' && !route[1]) sortable($('.rw', V), (a, b) => moved(data.team, a, b));
