@@ -30,7 +30,7 @@ Le système est décrit et défini dans un seul fichier, `shared/design.js`, uti
 | Équipe | Les noms, vers `/equipe/<id>` |
 | Contact et pied de page | Formulaire (les choix sont des lignes et des anneaux où le point tombe ; le budget, une ligne où il roule), e-mail, plan du site, inscription, langue ; le logo vous regarde, maintenir un œil ouvre un monochrome |
 
-Les projets se gèrent depuis `/admin`. Les 5 projets de départ sont des exemples à remplacer.
+Les projets se gèrent depuis `/admin`. Les 5 projets de départ sont des exemples à remplacer. Un nouveau projet prend son adresse de son titre, un nouveau profil de son prénom et de son nom (`/equipe/prenom-nom`), tant qu’il n’est pas publié ou que l’adresse n’a pas été tapée à la main.
 
 ## En ligne (Cloudflare Pages)
 
