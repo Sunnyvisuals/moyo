@@ -66,14 +66,15 @@ const ldPerson = (m, lang = 'fr', image) => ({ '@context': 'https://schema.org',
 
 /* ---------- the <head> of a page: title, description, languages, preview, place, structured data ---------- */
 const ROBOTS = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
-function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', image, robots, ld, alternates = true }) {
-  const im = image || { ...SHARE, alt: SHARE.alt[lang] }, url = full(path, lang), T = ogTitle || title, D = og || desc;
+/* french: the page is only written in French (its English address shows the French words), so both addresses point to the French one */
+function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', image, robots, ld, alternates = true, french = false }) {
+  const im = image || { ...SHARE, alt: SHARE.alt[lang] }, url = full(path, french ? 'fr' : lang), T = ogTitle || title, D = og || desc;
   return [
     `<title>${at(title)}</title>`,
     desc && `<meta name="description" content="${at(desc)}">`,
     `<meta name="robots" content="${robots || ROBOTS}">`,
     alternates && `<link rel="canonical" href="${at(url)}">`,
-    alternates && `<link rel="alternate" hreflang="fr" href="${at(full(path, 'fr'))}">\n<link rel="alternate" hreflang="en" href="${at(full(path, 'en'))}">\n<link rel="alternate" hreflang="x-default" href="${at(full(path, 'fr'))}">`,
+    alternates && `<link rel="alternate" hreflang="fr" href="${at(full(path, 'fr'))}">\n${french ? '' : `<link rel="alternate" hreflang="en" href="${at(full(path, 'en'))}">\n`}<link rel="alternate" hreflang="x-default" href="${at(full(path, 'fr'))}">`,
     path !== '/' && '<meta property="og:site_name" content="Moyo Studio">',
     `<meta property="og:title" content="${at(T)}">`,
     D && `<meta property="og:description" content="${at(D)}">`,
@@ -93,6 +94,8 @@ function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', i
 }
 /* A project that is still one of the examples of the start, or a biography still in lorem ipsum: shown to visitors, not given to search engines. */
 const sample = (p, seed) => { const s = ((seed && seed.projects) || []).find(x => x.id === p.id); return !!s && s.fr.title === (p.fr && p.fr.title) && s.fr.desc === (p.fr && p.fr.desc); };
+/* No English yet: the English address shows the French words (shared/render.js txt), so it is not offered as a page of its own. */
+const untranslated = (o, k) => !String((o.en && o.en[k]) || '').trim();
 const waiting = m => /lorem ipsum/i.test((m.fr && m.fr.bio) || '') || /lorem ipsum/i.test((m.en && m.en.bio) || '');
 
-export { SITE, MAIL, SHARE, REGION, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, ROBOTS, local, full, ldHome, ldList, ldWork, ldPerson, head, sample, waiting };
+export { SITE, MAIL, SHARE, REGION, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, ROBOTS, local, full, ldHome, ldList, ldWork, ldPerson, head, sample, waiting, untranslated };
