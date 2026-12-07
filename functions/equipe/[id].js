@@ -14,7 +14,7 @@ export async function page({ params, env }, lang = 'fr') {
   const team = data.team || [];
   const i = team.findIndex(m => m.id === params.id);
   if (i < 0) return null;
-  const m = team[i], next = team.length > 1 ? team[(i + 1) % team.length] : null;
+  const m = team[i], links = (m.links || []).filter(l => l && l.label && /^(https?:|mailto:)/i.test(l.url || '')), next = team.length > 1 ? team[(i + 1) % team.length] : null;
   const fr = m.fr || {}, en = { role: m.en?.role || fr.role, bio: m.en?.bio || fr.bio };
   const L = lang === 'en' ? en : fr, what = lang === 'en' ? 'Moyo, creative studio based on the French Riviera.' : 'Moyo, studio créatif basé en Provence-Alpes-Côte d’Azur.';
   /* the description takes the start of the biography once it is written; a shared link shows the portrait, on the address of the site (as the canonical) */
@@ -37,6 +37,7 @@ ${DESIGN_CSS}${CHROME_CSS}${FOOTER_CSS}${GLASS_CSS}
 main{min-height:100vh;min-height:100svh}
 .bio{max-width:42ch;font-size:var(--fs-lead);line-height:1.5;letter-spacing:-.014em;text-wrap:pretty}
 .role{margin-bottom:clamp(2rem,3.6vw,3.75rem)}
+.links{display:flex;flex-wrap:wrap;gap:0 clamp(1.5rem,2.4vw,2.5rem);margin-top:clamp(2rem,3.6vw,3.75rem);list-style:none;padding:0}
 </style>
 </head>
 <body>
@@ -50,6 +51,7 @@ ${chromeHead(4)}
     <div class="h2">
       ${fr.role ? `<p class="t-m role"><span data-l="fr">${e(fr.role)}</span><span data-l="en">${e(en.role)}</span></p>` : ''}
       <div class="bio"><div class="rt" data-l="fr">${richHTML(fr.bio)}</div><div class="rt" data-l="en">${richHTML(en.bio)}</div></div>
+      ${links.length ? `<ul class="links">${links.map(l => `<li><a class="btn" href="${e(l.url)}"${/^mailto:/i.test(l.url) ? '' : ' target="_blank" rel="me noopener"'}><span>${e(l.label)}</span><i class="ar" aria-hidden="true"></i></a></li>`).join('')}</ul>` : ''}
     </div>
   </div>
   ${next ? `<a class="nm-link g next" href="/equipe/${e(next.id)}"><span class="nm">${e(next.name)}</span><span class="nm-role q4" data-i="nextS">Suivant</span></a>` : ''}

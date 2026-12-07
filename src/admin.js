@@ -703,7 +703,17 @@ function personView(m) {
   return `<div class="vb">${crumbs('equipe', 'Équipe', m.name || 'Nouveau profil')}${langs(untold(m, 'bio'))}</div><div data-o="team:${esc(m.id)}"><div class="vh"><h1 class="t-xl" tabindex="-1"><span id="who">${esc(m.name || 'Nouveau profil')}</span>${dot}</h1></div>
   <div class="m9"><div class="ed-p">${zone('photo', m.photo, 'Portrait')}<div class="pa">${m.photo ? '' + ib('pick', 'swap', 'Remplacer') + (croppable(m.photo) ? ib('crop', 'crop', 'Rogner', ' data-crop="photo"') : '') + ib('rmPhoto', 'rm', 'Retirer', '', true) : '<button type="button" class="tx" data-act="pick">Ajouter un portrait</button>'}</div>${tec(m.photo, 'photo', 'full')}</div>
   <div class="ed-f ef">${field('Prénom', 'first', m.first ?? (m.name || '').split(' ')[0], { max: 60 })}${field('Nom', 'last', m.last ?? (m.name || '').split(' ').slice(1).join(' '), { max: 60 })}${field('Titre', L + '.role', t.role, { ph: ph('role') || 'Cofondatrice', w2: 1, max: 120 })}${richField('Biographie' + (L === 'en' ? ' <span class="opt">(vide : le français est repris)</span>' : ''), L + '.bio', t.bio, { ph: richWords(ph('bio')), max: 4000 })}</div></div>
+  ${linksPart(m)}
   <section class="sct"><h2>Adresse</h2><div class="ef">${field('moyo-d0n.pages.dev/equipe/', 'id', m.id, { max: 60 })}</div><div class="pa" style="margin-top:22px;justify-content:space-between">${live ? `<a class="tx" href="/equipe/${esc(m.id)}" target="_blank" rel="noopener">Voir la page en ligne ↗</a>` : '<span></span>'}<button type="button" class="tx red" data-act="rmPerson">Retirer de l’équipe</button></div></section></div>`;
+}
+
+/* the links of a profile (LinkedIn, Instagram, a site, an e-mail): an address is pasted, its name comes by itself */
+const LINKS_MAX = 6;
+function linksPart(m) {
+  const ls = m.links || (m.links = []);
+  return `<section class="sct" id="links"><h2>Liens</h2><p class="hint">LinkedIn, Instagram, un site, une adresse e-mail… Collez l’adresse : le nom se met tout seul, et vous pouvez le changer. Ils sont sous la biographie, sur la page du profil.</p>
+  <ul class="lk">${ls.map((l, i) => `<li>${field('Nom', `links.${i}.label`, l.label, { max: 40, ph: linkName(l.url) || 'LinkedIn' })}${field('Adresse', `links.${i}.url`, l.url, { max: 300, ph: 'linkedin.com/in/… ou nom@mail.fr' })}${ib('rmLink', 'rm', 'Retirer ce lien', ` data-i="${i}"`, true)}</li>`).join('')}</ul>
+  ${ls.length < LINKS_MAX ? '<button type="button" class="tx" data-act="addLink">Ajouter un lien</button>' : `<p class="hint">${LINKS_MAX} liens au plus.</p>`}</section>`;
 }
 
 /* ---------- categories ---------- */
@@ -827,6 +837,7 @@ V.addEventListener('change', e => {
   const t = e.target, o = objOf(t); if (!o) return;
   if (t.dataset.file) { take(t.dataset.file, t.files, t.closest('.dz,.bk1'), o); t.value = ''; return; }
   if (t.dataset.k === 'url') return bkDraw(bkProject());
+  { const k = /^links\.(\d+)\.url$/.exec(t.dataset.k || ''); if (k && o.links?.[+k[1]]) { const l = o.links[+k[1]], u = linkURL(t.value), n = t.closest('li').querySelector('[data-k$=".label"]'); l.url = t.value = u; if (!String(l.label || '').trim() && linkName(u)) l.label = n.value = linkName(u); else n.placeholder = linkName(u) || 'LinkedIn'; touched(); return; } } // an address completed, named after its service
   if (t.dataset.k === 'id') { autoId.delete(o); const kind = route[0] === 'equipe' ? 'team' : 'project', id = freeId(slug(t.value) || o.id, kind === 'team' ? data.team : data.projects, o); t.value = id; renamed(kind, o, id); touched(); }
   if (t.matches('.vt') && t.dataset.k === 'fr.title' && /^nouveau-projet/.test(o.id) && t.value.trim()) { renamed('project', o, freeId(slug(t.value), data.projects, o)); touched(); } // the address follows the title, once
   if ((t.dataset.k === 'first' || t.dataset.k === 'last') && autoId.has(o) && slug(o.name) && slug(o.name) !== o.id) { renamed('team', o, freeId(slug(o.name), data.team, o)); touched(); } // a new profile's address follows its name, first and last, until it is published or written by hand
@@ -853,6 +864,8 @@ V.addEventListener('click', async e => {
   else if (act === 'rmCover' || act === 'rmPhoto') { const was = JSON.stringify(data), k = act === 'rmCover' ? 'cover' : 'photo', x = o[k]; o[k] = null; changed(k === 'cover' ? 'Image principale retirée.' : 'Portrait retiré.', was, [x]); }
   else if (act === 'rmMedia') { const was = JSON.stringify(data), x = [o.media, o.poster]; o.media = o.poster = null; changed('Étape sans image.', was, x); }
   else if (act === 'rmProject') { if (await ask(`Supprimer « ${o.fr.title || 'Sans titre'} » ?`, 'Le projet quittera le site à la prochaine publication.', 'Supprimer')) { data.projects.splice(data.projects.indexOf(o), 1); [o.cover, ...(o.images || [])].forEach(drop); location.hash = 'projets'; } }
+  else if (act === 'addLink') { (o.links ||= []).push({ label: '', url: '' }); touched(); render(true); const f = $$('#links [data-k$=".url"]').at(-1); if (f) f.focus(); }
+  else if (act === 'rmLink') { const was = JSON.stringify(data), l = o.links.splice(+b.dataset.i, 1)[0]; changed(`Lien ${l.label ? '« ' + l.label + ' » ' : ''}retiré.`, was, []); }
   else if (act === 'rmPerson') { if (await ask(`Retirer ${o.name || 'ce profil'} de l’équipe ?`, 'Sa page quittera le site à la prochaine publication.', 'Retirer')) { data.team.splice(data.team.indexOf(o), 1); drop(o.photo); location.hash = 'equipe'; } }
   else if (act === 'rmCat') { b.disabled = true; if (!reduce) await b.closest('li').animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '-60px 0' }], { duration: 800, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' }).finished; const at = data.categories.indexOf(o); if (at < 0) return; data.categories.splice(at, 1); render(true); }
   else if (act === 'rmMsg') { const li = b.closest('li'); if (await ask('Supprimer ce message ?', 'Il ne pourra pas être récupéré.', 'Supprimer')) api('/api/messages/' + encodeURIComponent(li.dataset.id), { method: 'DELETE' }).then(() => { msgs = msgs.filter(m => m.id !== li.dataset.id); render(true); toast('Message supprimé.'); }).catch(fail); }

@@ -40,7 +40,9 @@ const full = (path, lang) => SITE + local(path, lang);
 
 /* ---------- structured data: one graph, the same identifiers on every page ---------- */
 const ORG = SITE + '/#studio', WEB = SITE + '/#site';
-const person = (m, lang) => ({ '@type': 'Person', '@id': `${SITE}/equipe/${m.id}#personne`, name: m.name, jobTitle: (m[lang] && m[lang].role) || (m.fr && m.fr.role) || undefined, url: full('/equipe/' + m.id, lang), worksFor: { '@id': ORG } });
+/* sameAs: the profiles elsewhere (LinkedIn, Instagram…) that the admin gives, so engines know it is the same person */
+const sameOf = m => { const u = (m.links || []).map(l => l && l.url).filter(u => /^https?:/i.test(u || '')).slice(0, 6); return u.length ? u : undefined; };
+const person = (m, lang) => ({ '@type': 'Person', '@id': `${SITE}/equipe/${m.id}#personne`, name: m.name, jobTitle: (m[lang] && m[lang].role) || (m.fr && m.fr.role) || undefined, url: full('/equipe/' + m.id, lang), sameAs: sameOf(m), worksFor: { '@id': ORG } });
 const studio = (team, lang) => ({
   '@type': ['Organization', 'ProfessionalService'], '@id': ORG, name: 'Moyo Studio', alternateName: ['moyo', 'Moyo'], url: SITE + '/', email: MAIL,
   description: HOME[lang].desc, slogan: lang === 'en' ? 'Images, websites and films from a single idea' : 'Des images, des sites et des films à partir d’une seule idée',

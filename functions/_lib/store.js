@@ -1,6 +1,7 @@
 /* Projects live in KV (binding MOYO) under the key "projects". Until the admin saves once, the seed file is served. */
 import seed from '../../data/projects.json';
 import { bkClean, bkFiles } from '../../shared/blocks.js';
+import { linkURL, linkName } from '../../shared/rich.js';
 
 export const IMAGE_ID = /^[a-f0-9-]{36}\.(webp|jpg|png|avif|gif|mp4|webm)$/; // anything uploaded: pictures, GIFs, videos
 // an uploaded picture, or one of the pictures that come with the site (/proj/…)
@@ -131,9 +132,9 @@ export function validate(input) {
     const name = first || last ? `${first} ${last}`.trim() : str(m?.name, 80);
     if (!SLUG.test(id) || !name) { errors.push(`Équipe : profil « ${name || id} » incomplet (nom et identifiant).`); continue; }
     if (team.some(x => x.id === id)) { errors.push(`Équipe : identifiant en double ${id}.`); continue; }
-    const links = (Array.isArray(m.links) ? m.links : []).slice(0, 6)
-      .map(l => ({ label: str(l?.label, 40), url: str(l?.url, 300) }))
-      .filter(l => l.label && /^(https?:\/\/|mailto:)/i.test(l.url));
+    const links = (Array.isArray(m.links) ? m.links : []).slice(0, 6) // an address written without https://, or an e-mail, is completed; a link without a name is named after its service
+      .map(l => { const url = linkURL(str(l?.url, 300)); return { label: str(l?.label, 40) || linkName(url).slice(0, 40), url }; })
+      .filter(l => l.label && /^(https?:\/\/[^\s]+\.[^\s]+|mailto:[^\s@]+@[^\s@]+)$/i.test(l.url));
     team.push({
       id, name, first, last,
       photo: typeof m.photo === 'string' && PICTURE.test(m.photo) ? m.photo : null,

@@ -36,4 +36,9 @@ const richWords = s => richBlocks(s).map(b => b.lines.join(', ')).join(' ').repl
 /* … cut at a word */
 const richShort = (s, n = 220) => { const t = richWords(s); return t.length <= n ? t : t.slice(0, n).replace(/[\s,;:.]+\S*$/, '') + '…'; };
 
-export { richHTML, richWords, richShort };
+/* A link of a profile, as anyone writes it: an e-mail, an address without https://. Its name, when none is given, is the service it goes to. */
+const linkURL = u => { u = String(u || '').trim(); return !u ? '' : /^(https?:\/\/|mailto:)/i.test(u) ? u : /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(u) ? 'mailto:' + u : /^[^\s]+\.[a-z]{2,}(\/|$)/i.test(u) ? 'https://' + u.replace(/^\/+/, '') : u; };
+const LINK_NAMES = [['linkedin', 'LinkedIn'], ['instagram', 'Instagram'], ['behance', 'Behance'], ['dribbble', 'Dribbble'], ['vimeo', 'Vimeo'], ['youtube', 'YouTube'], ['youtu.be', 'YouTube'], ['tiktok', 'TikTok'], ['github', 'GitHub'], ['facebook', 'Facebook'], ['twitter', 'X'], ['x.com', 'X'], ['threads', 'Threads'], ['bsky', 'Bluesky'], ['pinterest', 'Pinterest'], ['spotify', 'Spotify'], ['soundcloud', 'SoundCloud'], ['medium', 'Medium'], ['substack', 'Substack']];
+const linkName = u => { u = linkURL(u); if (/^mailto:/i.test(u)) return 'E-mail'; let h = ''; try { h = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } const n = h.split('.').slice(0, -1), k = LINK_NAMES.find(([d]) => d.includes('.') ? h === d || h.endsWith('.' + d) : n.includes(d)); return k ? k[1] : h; };
+
+export { richHTML, richWords, richShort, linkURL, linkName };
