@@ -251,9 +251,9 @@ new MutationObserver(() => {
    seconds. It comes back on the way up, when the pointer goes to the top of the screen, on a touch, or with the keyboard. */
 if (bar) {
   const root = document.documentElement, land = bar.hasAttribute('data-land'), REST = 2600, sheet = document.getElementById('proj'), over = () => sheet && sheet.open, at = () => over() ? sheet.scrollTop : scrollY;
-  let last = at(), upAt = last, q = 0, t = 0;
+  let last = at(), upAt = last, q = 0, t = 0, top = false; // top: the mouse is at the top of the screen, reaching for the header
   const first = () => land && !over() && scrollY < innerHeight * .85;
-  const busy = () => (root.classList.contains('kbd') && bar.contains(document.activeElement)) || menu.matches(':popover-open') || !!bar.querySelector(':hover');
+  const busy = () => top || (root.classList.contains('kbd') && bar.contains(document.activeElement)) || menu.matches(':popover-open') || !!bar.querySelector(':hover');
   const hide = () => bar.classList.add('away');
   const rest = () => { clearTimeout(t); if (!reduce) t = setTimeout(() => busy() ? rest() : hide(), REST); };
   const show = () => { if (first()) return; bar.classList.remove('away'); rest(); };
@@ -265,7 +265,8 @@ if (bar) {
   };
   addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(upd); }, { passive: true, capture: true }); // the project sheet scrolls by itself
   addEventListener('moyo:sheet', () => { last = upAt = at(); if (first()) hide(); else show(); }); // a project opens or closes: the header is there
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && e.clientY < 110 && bar.classList.contains('away')) show(); }, { passive: true });
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; top = e.clientY < 110; if (top && bar.classList.contains('away')) show(); }, { passive: true }); // the last pixels of a smooth scroll no longer hide it under the hand
+  document.addEventListener('pointerout', e => { if (!e.relatedTarget) top = false; }, { passive: true }); // the mouse left the window
   addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.clientY < innerHeight * .4) show(); }, { passive: true });
   bar.addEventListener('focusin', () => { bar.classList.remove('away'); rest(); });
   menu.addEventListener('toggle', e => { if (e.newState === 'closed') { if (first()) hide(); else rest(); } });

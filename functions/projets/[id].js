@@ -12,14 +12,14 @@ import { head, ldWork, sample, french, SITE } from '../../shared/seo.js';
 const two = (fr, en) => `data-fr="${e(fr)}" data-en="${e(en || fr)}">${e(fr)}`;
 
 /* lang: the language of the <head>; functions/en translates the rest */
-export async function page({ params, env, request }, lang = 'fr') {
+export async function page({ params, env }, lang = 'fr') {
   const data = await getData(env), list = data.projects || [];
   const i = list.findIndex(p => p.id === params.id);
   if (i < 0) return null;
-  const p = list[i], nx = list.length > 1 ? list[(i + 1) % list.length] : null, origin = new URL(request.url).origin;
+  const p = list[i], nx = list.length > 1 ? list[(i + 1) % list.length] : null;
   const fr = txt(p, 'fr'), en = txt(p, 'en'), kind = l => [catLabel(data, p.category, l), (l === 'en' ? en : fr).type].filter(Boolean).join(', ');
   const fact = (k, label, f, g) => f ? `<div><dt data-i="${k}">${label}</dt><dd ${two(f, g)}</dd></div>` : '';
-  const L = lang === 'en' ? en : fr, pic = p.cover && new URL(imgURL(p.cover), origin).href, cut = /^\/proj\/(\w+)\.jpg$/.exec(p.cover || ''); // the pictures of the start exist cut for a preview
+  const L = lang === 'en' ? en : fr, pic = p.cover && new URL(imgURL(p.cover), SITE).href, cut = /^\/proj\/(\w+)\.jpg$/.exec(p.cover || ''); // the pictures of the start exist cut for a preview
   // the description as search engines show it (about 160 signs); a project still without one is said in a sentence from its facts
   const said = richShort(L.desc, 160) || `${L.title}${lang === 'en' ? ':' : '\u00a0:'} ${(catLabel(data, p.category, lang) || (lang === 'en' ? 'project' : 'projet')).toLowerCase()}${lang === 'en' ? ' by' : ' par'} Moyo Studio${[L.place, p.year].filter(Boolean).map(x => ', ' + x).join('')}.`;
   const meta = head({ path: '/projets/' + encodeURIComponent(p.id), lang, title: [L.title, L.type].filter(Boolean).join(', ') + ' · Moyo Studio', ogTitle: L.title + ' · Moyo Studio', desc: said, type: 'article',
