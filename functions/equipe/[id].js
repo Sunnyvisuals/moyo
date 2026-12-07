@@ -6,7 +6,7 @@ import { escHTML as e, imgURL, enBlock } from '../../shared/render.js';
 import { richHTML } from '../../shared/rich.js';
 import { DESIGN_CSS, headCommon, scripts } from '../../shared/design.js';
 import { CHROME_CSS, chromeHead, FOOTER_CSS, GLASS_CSS, footerHTML } from '../../shared/chrome.js';
-import { head, ldPerson, waiting } from '../../shared/seo.js';
+import { head, ldPerson, waiting, french } from '../../shared/seo.js';
 
 /* lang: the language of the <head>; functions/en translates the rest */
 export async function page({ params, env, request }, lang = 'fr') {
@@ -18,7 +18,7 @@ export async function page({ params, env, request }, lang = 'fr') {
   const fr = m.fr || {}, en = { role: m.en?.role || fr.role, bio: m.en?.bio || fr.bio };
   const L = lang === 'en' ? en : fr, what = lang === 'en' ? 'Moyo, creative studio based on the French Riviera.' : 'Moyo, studio créatif basé en Provence-Alpes-Côte d’Azur.';
   const meta = head({ path: '/equipe/' + encodeURIComponent(m.id), lang, title: [m.name, L.role].filter(Boolean).join(', ') + ' · Moyo Studio', desc: `${[m.name, L.role].filter(Boolean).join(', ')}. ${what}`, type: 'profile',
-    robots: waiting(m) ? 'noindex,follow' : '', ld: ldPerson(m, lang, m.photo && new URL(imgURL(m.photo), request.url).href) });
+    robots: waiting(m) || (lang === 'en' && french(m, 'bio')) ? 'noindex,follow' : '', solo: french(m, 'bio'), ld: ldPerson(m, lang, m.photo && new URL(imgURL(m.photo), request.url).href) });
 
   const html = `<!DOCTYPE html>
 <html lang="fr">

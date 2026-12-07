@@ -393,7 +393,9 @@ const when = t => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyl
 /* a field as tall as its text, where the browser does not do it by itself */
 function grow(scope) { if (CSS.supports('field-sizing', 'content')) return; $$('textarea', scope).forEach(t => { const f = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; f(); t.addEventListener('input', f); }); }
 const head = (title, act = '') => `<div class="vh"><h1 class="t-xl" tabindex="-1">${esc(title)}${dot}</h1>${act}</div>`;
-const langs = () => `<div class="seg" role="group" aria-label="Langue des textes"><button type="button" data-act="lang" data-l="fr" aria-pressed="${lang === 'fr'}">Français</button><button type="button" data-act="lang" data-l="en" aria-pressed="${lang === 'en'}">English</button></div>`;
+// todo: the text written in French only (a description, a biography); until it is in English too, the English page is kept from search engines
+const untold = (o, k) => !!String(o.fr?.[k] || '').trim() && !String(o.en?.[k] || '').trim();
+const langs = todo => `<div class="seg" role="group" aria-label="Langue des textes"><button type="button" data-act="lang" data-l="fr" aria-pressed="${lang === 'fr'}">Français</button><button type="button" data-act="lang" data-l="en" aria-pressed="${lang === 'en'}">English<span class="todo"${todo ? '' : ' hidden'} title="Le texte n’existe qu’en français : la page anglaise n’est pas proposée à Google tant qu’il n’est pas traduit."> · à traduire</span></button></div>`;
 const crumbs = (href, name, here) => `<nav class="crumbs" aria-label="Vous êtes ici"><ol><li><a href="#${href}">${name}</a></li><li aria-current="page"><span>${esc(here)}</span></li></ol></nav>`;
 const field = (label, k, v, { area, ph, w2, max = 200 } = {}) => `<label class="fld${w2 ? ' w2' : ''}"><span class="fl">${label}</span>${area ? `<textarea data-k="${k}" maxlength="${max}" placeholder="${esc(ph)}">${esc(v)}</textarea>` : `<input type="text" data-k="${k}" value="${esc(v)}" maxlength="${max}" placeholder="${esc(ph)}" autocomplete="off">`}</label>`;
 const thumb = (id, v) => id ? (isVideo(id) ? `<video src="${imgURL(id)}"${v ? ` poster="${imgURL(v)}"` : ''} muted loop playsinline autoplay></video>` : `<img src="${imgURL(id)}" alt="" draggable="false">`) : '';
@@ -668,7 +670,7 @@ function projectsView() {
 function projectView(p) {
   const L = lang, t = p[L] || (p[L] = {}), f = p.fr, ph = k => L === 'en' ? f[k] || '' : '', en = L === 'en' ? ' <span class="opt">(vide : le français est repris)</span>' : '';
   const live = JSON.parse(saved).projects.some(x => x.id === p.id);
-  return `<div class="vb">${crumbs('projets', 'Projets', f.title || 'Nouveau projet')}${langs()}</div><div data-o="project:${esc(p.id)}"><h1 class="sr" tabindex="-1">${esc(f.title || 'Nouveau projet')}</h1>
+  return `<div class="vb">${crumbs('projets', 'Projets', f.title || 'Nouveau projet')}${langs(untold(p, 'desc'))}</div><div data-o="project:${esc(p.id)}"><h1 class="sr" tabindex="-1">${esc(f.title || 'Nouveau projet')}</h1>
   <textarea class="vt" rows="1" data-k="${L}.title" maxlength="200" aria-label="Titre du projet" placeholder="${esc(L === 'en' ? f.title || 'Title' : 'Titre du projet')}">${esc(t.title)}</textarea>
   <div class="m9"><div class="ed-p">${zone('cover', p.cover, 'Image principale')}<div class="pa">${p.cover ? '' + ib('pick', 'swap', 'Remplacer') + (croppable(p.cover) ? ib('crop', 'crop', 'Rogner', ' data-crop="cover"') : '') + ib('rmCover', 'rm', 'Retirer', '', true) : '<button type="button" class="tx" data-act="pick">Ajouter une image</button>'}</div>${tec(p.cover, 'cover', 'full')}<p class="hint">${p.cover ? 'Déposez un fichier dessus pour la remplacer.' : 'Choisie, déposée ou collée. Sans image, le point est affiché.'}</p></div>
   <div class="ed-f ef">
@@ -698,7 +700,7 @@ function teamView() {
 }
 function personView(m) {
   const L = lang, t = m[L] || (m[L] = {}), f = m.fr || (m.fr = {}), ph = k => L === 'en' ? f[k] || '' : '', live = JSON.parse(saved).team?.some(x => x.id === m.id);
-  return `<div class="vb">${crumbs('equipe', 'Équipe', m.name || 'Nouveau profil')}${langs()}</div><div data-o="team:${esc(m.id)}"><div class="vh"><h1 class="t-xl" tabindex="-1"><span id="who">${esc(m.name || 'Nouveau profil')}</span>${dot}</h1></div>
+  return `<div class="vb">${crumbs('equipe', 'Équipe', m.name || 'Nouveau profil')}${langs(untold(m, 'bio'))}</div><div data-o="team:${esc(m.id)}"><div class="vh"><h1 class="t-xl" tabindex="-1"><span id="who">${esc(m.name || 'Nouveau profil')}</span>${dot}</h1></div>
   <div class="m9"><div class="ed-p">${zone('photo', m.photo, 'Portrait')}<div class="pa">${m.photo ? '' + ib('pick', 'swap', 'Remplacer') + (croppable(m.photo) ? ib('crop', 'crop', 'Rogner', ' data-crop="photo"') : '') + ib('rmPhoto', 'rm', 'Retirer', '', true) : '<button type="button" class="tx" data-act="pick">Ajouter un portrait</button>'}</div>${tec(m.photo, 'photo', 'full')}</div>
   <div class="ed-f ef">${field('Prénom', 'first', m.first ?? (m.name || '').split(' ')[0], { max: 60 })}${field('Nom', 'last', m.last ?? (m.name || '').split(' ').slice(1).join(' '), { max: 60 })}${field('Titre', L + '.role', t.role, { ph: ph('role') || 'Cofondatrice', w2: 1, max: 120 })}${richField('Biographie' + (L === 'en' ? ' <span class="opt">(vide : le français est repris)</span>' : ''), L + '.bio', t.bio, { ph: richWords(ph('bio')), max: 4000 })}</div></div>
   <section class="sct"><h2>Adresse</h2><div class="ef">${field('moyo-d0n.pages.dev/equipe/', 'id', m.id, { max: 60 })}</div><div class="pa" style="margin-top:22px;justify-content:space-between">${live ? `<a class="tx" href="/equipe/${esc(m.id)}" target="_blank" rel="noopener">Voir la page en ligne ↗</a>` : '<span></span>'}<button type="button" class="tx red" data-act="rmPerson">Retirer de l’équipe</button></div></section></div>`;
@@ -802,7 +804,12 @@ async function changePass(F) {
 /* =====================================================================================================
    What is done in a view
    ===================================================================================================== */
-const V = $('#view');
+const V = $('#view'), autoId = new WeakSet(); // autoId: the new profiles whose address still follows the name
+// a new address: the view may have been drawn again since the field was left (a picture arrived), so every part of it that still names the old one follows, or what is typed next would belong to nothing
+function renamed(kind, o, id) { const was = o.id; o.id = id; history.replaceState(null, '', `#${route[0]}/${id}`); route[1] = id;
+  const follow = () => { $$('[data-o]', V).forEach(x => { if (x.dataset.o === `${kind}:${was}`) x.dataset.o = `${kind}:${id}`; }); const f = $('[data-k="id"]', V); if (f && f.value === was) f.value = id; };
+  follow(); setTimeout(follow); // again once the view being drawn is in place: the field is often left because the view is drawn again
+}
 V.addEventListener('input', e => {
   const k = e.target.dataset.k, o = k && objOf(e.target); if (!o) return; e.target.removeAttribute('aria-invalid');
   const rich = e.target.isContentEditable, v = rich ? richText(e.target) : e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -812,6 +819,7 @@ V.addEventListener('input', e => {
   if (k === 'url') { const m = bkEmbed(v), c = e.target.closest('.bk-e'); $('.bk-en', c).textContent = m ? m.name : 'Intégration'; $('small', c).textContent = m ? (m.other ? 'Page affichée telle quelle : certains sites le refusent, vérifiez dans l’aperçu.' : 'Rien ne lui est demandé avant le clic du visiteur.') : v.trim() ? 'Ce lien n’est pas reconnu.' : 'Un lien, ou le code <iframe> donné par le service.'; }
   if (k === 'first' || k === 'last') { o.first ??= ''; o.last ??= ''; o.name = `${o.first} ${o.last}`.trim(); $('#who').textContent = o.name || 'Nouveau profil'; $('.crumbs [aria-current] span').textContent = o.name || 'Nouveau profil'; }
   if (k === 'fr.title' && e.target.matches('.vt')) $('.crumbs [aria-current] span').textContent = v || 'Nouveau projet';
+  if (/^(fr|en)\.(desc|bio)$/.test(k)) { const t = $('.vb .todo', V); if (t) t.hidden = !untold(o, k.slice(3)); }
   if (k === 'fit' || k === 'align') e.target.closest('section').querySelector('.mt').dataset[k === 'fit' ? 'fit' : 'al'] = v;
   touched();
 });
@@ -819,8 +827,9 @@ V.addEventListener('change', e => {
   const t = e.target, o = objOf(t); if (!o) return;
   if (t.dataset.file) { take(t.dataset.file, t.files, t.closest('.dz,.bk1'), o); t.value = ''; return; }
   if (t.dataset.k === 'url') return bkDraw(bkProject());
-  if (t.dataset.k === 'id') { const list = route[0] === 'equipe' ? data.team : data.projects, id = freeId(slug(t.value) || o.id, list, o); o.id = id; t.value = id; history.replaceState(null, '', `#${route[0]}/${id}`); route[1] = id; t.closest('[data-o]').dataset.o = (route[0] === 'equipe' ? 'team:' : 'project:') + id; touched(); }
-  if (t.matches('.vt') && t.dataset.k === 'fr.title' && /^nouveau-projet/.test(o.id) && t.value.trim()) { const id = freeId(slug(t.value), data.projects, o); o.id = id; history.replaceState(null, '', '#projets/' + id); route[1] = id; t.closest('[data-o]').dataset.o = 'project:' + id; const f = $('[data-k="id"]'); if (f) f.value = id; touched(); } // the address follows the title, once
+  if (t.dataset.k === 'id') { autoId.delete(o); const kind = route[0] === 'equipe' ? 'team' : 'project', id = freeId(slug(t.value) || o.id, kind === 'team' ? data.team : data.projects, o); t.value = id; renamed(kind, o, id); touched(); }
+  if (t.matches('.vt') && t.dataset.k === 'fr.title' && /^nouveau-projet/.test(o.id) && t.value.trim()) { renamed('project', o, freeId(slug(t.value), data.projects, o)); touched(); } // the address follows the title, once
+  if ((t.dataset.k === 'first' || t.dataset.k === 'last') && autoId.has(o) && slug(o.name) && slug(o.name) !== o.id) { renamed('team', o, freeId(slug(o.name), data.team, o)); touched(); } // a new profile's address follows its name, first and last, until it is published or written by hand
 });
 V.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.vt,.mt-w .a')) { e.preventDefault(); e.target.blur(); } });
 V.addEventListener('submit', e => {
@@ -840,7 +849,7 @@ V.addEventListener('click', async e => {
   else if (act === 'draftYes') { data = bkAdopt(offered.data); offered = null; data.method ||= JSON.parse(saved).method; render(); toast('Brouillon repris.'); }
   else if (act === 'draftNo') { offered = null; store.set(DRAFT, null); render(true); }
   else if (act === 'newProject') { const id = freeId('nouveau-projet', data.projects); data.projects.unshift({ id, year: String(new Date().getFullYear()), category: data.categories[0]?.id || '', c0: data.categories[0]?.id || '', featured: false, cover: null, images: [], blocks: [], fr: { title: '', type: '', role: '', place: '', desc: '' }, en: { title: '', type: '', role: '', place: '', desc: '' } }); lang = 'fr'; location.hash = 'projets/' + id; }
-  else if (act === 'newPerson') { const id = freeId('profil', data.team); data.team.push({ id, name: '', first: '', last: '', photo: null, fr: { role: '', bio: '', phrase: '' }, en: { role: '', bio: '', phrase: '' }, links: [] }); lang = 'fr'; location.hash = 'equipe/' + id; }
+  else if (act === 'newPerson') { const id = freeId('profil', data.team); const m = { id, name: '', first: '', last: '', photo: null, fr: { role: '', bio: '', phrase: '' }, en: { role: '', bio: '', phrase: '' }, links: [] }; data.team.push(m); autoId.add(m); lang = 'fr'; location.hash = 'equipe/' + id; }
   else if (act === 'rmCover' || act === 'rmPhoto') { const was = JSON.stringify(data), k = act === 'rmCover' ? 'cover' : 'photo', x = o[k]; o[k] = null; changed(k === 'cover' ? 'Image principale retirée.' : 'Portrait retiré.', was, [x]); }
   else if (act === 'rmMedia') { const was = JSON.stringify(data), x = [o.media, o.poster]; o.media = o.poster = null; changed('Étape sans image.', was, x); }
   else if (act === 'rmProject') { if (await ask(`Supprimer « ${o.fr.title || 'Sans titre'} » ?`, 'Le projet quittera le site à la prochaine publication.', 'Supprimer')) { data.projects.splice(data.projects.indexOf(o), 1); [o.cover, ...(o.images || [])].forEach(drop); location.hash = 'projets'; } }
