@@ -54,7 +54,7 @@ ${chromeHead(1)}
     </div>
   </div>
   <!--blocks-->${bkHTML(p.blocks, fr.title)}<!--/blocks-->
-  <div class="gallery">${(p.images || []).map(id => `<img src="${imgURL(id)}" alt="" loading="lazy" decoding="async">`).join('')}</div>
+  <div class="gallery">${(p.images || []).map((id, n) => `<img src="${imgURL(id)}" alt="${e(L.title)}, image ${n + 2}" loading="lazy" decoding="async">`).join('')}</div>
   ${nx ? `<a class="nm-link g next" href="/projets/${e(nx.id)}"><span class="nm" ${two(txt(nx, 'fr').title, txt(nx, 'en').title)}</span><span class="nm-role q4" data-i="nextP">Projet suivant</span></a>` : ''}
 </main></div>
 ${footerHTML(data.team)}

@@ -51,10 +51,10 @@ function rowsHTML(list, lang) {
 const isVideo = id => /\.(mp4|webm)$/i.test(id || '');
 const bi = (fr, en) => `data-fr="${escHTML(fr)}" data-en="${escHTML(en || fr)}">${escHTML(fr)}`;
 function mediaHTML(s) {
-  const t = escHTML((s.fr && s.fr.title) || ''), fit = ['top', 'bottom', 'contain'].includes(s.fit) ? s.fit : 'center';
+  const t = escHTML((s.fr && s.fr.title) || ''), te = escHTML((s.en && s.en.title) || (s.fr && s.fr.title) || ''), en = te !== t ? ` data-alt-en="${te}"` : '', fit = ['top', 'bottom', 'contain'].includes(s.fit) ? s.fit : 'center';
   const inner = !s.media ? '' : isVideo(s.media)
-    ? `<video data-src="${imgURL(s.media)}"${s.poster ? ` poster="${imgURL(s.poster)}"` : ''} muted loop playsinline controls preload="none" aria-label="${t}"></video>`
-    : `<img src="${imgURL(s.media)}" alt="${t}" loading="lazy" decoding="async">`;
+    ? `<video data-src="${imgURL(s.media)}"${s.poster ? ` poster="${imgURL(s.poster)}"` : ''} muted loop playsinline controls preload="none" aria-label="${t}"${en}></video>`
+    : `<img src="${imgURL(s.media)}" alt="${t}"${en} loading="lazy" decoding="async">`; // data-alt-en: its words in English (functions/_lib/english.js, src/site.js)
   return `<figure class="mth-m${s.media ? '' : ' plate--none'}" data-fit="${fit}">${inner}</figure>`;
 }
 const stepsHTML = steps => (steps || []).slice(0, 4).map((s, i) => `<li class="step q${i + 1}"${['center', 'right'].includes(s.align) ? ` data-al="${s.align}"` : ''}>${mediaHTML(s)}<h3 class="t-m" ${bi(s.fr.title, s.en && s.en.title)}</h3><p class="mute" data-ink="step" ${bi(s.fr.text, s.en && s.en.text)}</p></li>`).join('');

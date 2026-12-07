@@ -82,7 +82,7 @@ function fill(i) {
   $$('.facts > div', dlg).forEach(d => { d.hidden = !$('dd', d).textContent.trim(); });
   const pl = $('#pPlate'); pl.className = 'plate c5' + (p.cover ? '' : ' plate--none'); pl.style.removeProperty('--dx'); pl.style.removeProperty('--dy'); pl.innerHTML = plateInner(p, t.title);
   const im = $('img', pl), known = cardOf(i) && $('img', cardOf(i)); if (im) { im.loading = 'eager'; im.decoding = 'sync'; if (known && known.naturalWidth) { im.width = known.naturalWidth; im.height = known.naturalHeight; } }
-  $('#pGallery').innerHTML = (p.images || []).map(id => `<img src="${imgURL(id)}" alt="" loading="lazy" decoding="async">`).join('');
+  $('#pGallery').innerHTML = (p.images || []).map((id, n) => `<img src="${imgURL(id)}" alt="${escHTML(t.title + ', image ' + (n + 2))}" loading="lazy" decoding="async">`).join(''); // the cover is the first image
   layout(p.id, i);
   const v = visible(), at = v.indexOf(i), nx = ALL[v[(at + 1) % v.length]];
   $('#pNextT').textContent = txt(nx, lang).title; $('#pNext2').hidden = v.length < 2;
@@ -222,6 +222,7 @@ function applyLang(l) {
   $$('[data-i]').filter(own).forEach(el => { const fr = keep(el, () => el.textContent), k = el.dataset.i; el.textContent = l === 'en' && EN[k] ? EN[k] : fr; });
   $$('[data-ia]').filter(own).forEach(el => { const fr = keep(el, () => el.getAttribute('aria-label')), k = el.dataset.ia; el.setAttribute('aria-label', l === 'en' && EN[k] ? EN[k] : fr); });
   $$('[data-fr][data-en]').forEach(el => { el.textContent = el.dataset[l] || el.dataset.fr; });
+  $$('[data-alt-en]').forEach(el => { const a = el.tagName === 'IMG' ? 'alt' : 'aria-label', fr = keep(el, () => el.getAttribute(a)); el.setAttribute(a, l === 'en' ? el.dataset.altEn : fr); });
   if (list) $$('#projects > li').forEach((li, i) => { const p = ALL[i]; if (!p) return; const t = txt(p, l);
     $('.r-title', li).textContent = t.title; $('.r-desc', li).textContent = richWords(t.desc); $('.r-type', li).textContent = t.type || ''; $('.r-meta', li).textContent = metaText(p, t); });
   if (filters) { renderFilters(); applyFilter(); }
