@@ -138,7 +138,7 @@ const chromeHead = (start = 0, { land = false } = {}) => `<header class="bar${la
       <li><a href="/#contact"><span class="mn" data-i="sec.contact">Contact</span></a></li>
     </ol>
     <div class="menu-pv" aria-hidden="true">
-      <a class="pv-frame" id="pvLink" href="/" tabindex="-1"><span class="pv-l" id="pvB"></span><span class="pv-l" id="pvA"></span></a>
+      <a class="pv-frame" id="pvLink" href="/" tabindex="-1" aria-hidden="true"><span class="pv-l" id="pvB"></span><span class="pv-l" id="pvA"></span></a>
       <div class="pv-cap">
         <div class="pv-cw"><div class="pv-cs" id="pvCS">
           <div class="pv-ci"><p class="pv-desc"></p><p class="pv-name"></p></div>

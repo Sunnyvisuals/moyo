@@ -7,7 +7,7 @@ export async function onRequestGet({ request, env, params }) {
   const etag = '"' + id + '"';
   if (request.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ETag: etag } });
   if (/\.(mp4|webm)$/.test(id)) return film(request, env, id, etag);
-  const { value, metadata } = await env.MOYO.getWithMetadata('img:' + id, 'stream');
+  const { value, metadata } = await env.MOYO.getWithMetadata('img:' + id, { type: 'stream', cacheTtl: 86400 }); // ids are never reused: the edge may keep it
   if (!value) return new Response('Not found', { status: 404 });
   return new Response(value, {
     headers: {

@@ -3,7 +3,7 @@
    French and English are both in the page; CSS shows the language of <html lang> (chosen on the site, stored as "hb-lang"). */
 import { getData } from '../_lib/store.js';
 import { escHTML as e, imgURL, enBlock } from '../../shared/render.js';
-import { richHTML } from '../../shared/rich.js';
+import { richHTML, richShort } from '../../shared/rich.js';
 import { DESIGN_CSS, headCommon, scripts } from '../../shared/design.js';
 import { CHROME_CSS, chromeHead, FOOTER_CSS, GLASS_CSS, footerHTML } from '../../shared/chrome.js';
 import { head, ldPerson, waiting } from '../../shared/seo.js';
@@ -16,9 +16,10 @@ export async function page({ params, env, request }, lang = 'fr') {
   if (i < 0) return null;
   const m = team[i], next = team.length > 1 ? team[(i + 1) % team.length] : null;
   const fr = m.fr || {}, en = { role: m.en?.role || fr.role, bio: m.en?.bio || fr.bio };
+  const pic = m.photo && new URL(imgURL(m.photo), request.url).href, links = (m.links || []).filter(l => /^(https?:\/\/|mailto:)/i.test(l.url || ''));
   const L = lang === 'en' ? en : fr, what = lang === 'en' ? 'Moyo, creative studio based on the French Riviera.' : 'Moyo, studio créatif basé en Provence-Alpes-Côte d’Azur.';
   const meta = head({ path: '/equipe/' + encodeURIComponent(m.id), lang, title: [m.name, L.role].filter(Boolean).join(', ') + ' · Moyo Studio', desc: `${[m.name, L.role].filter(Boolean).join(', ')}. ${what}`, type: 'profile',
-    robots: waiting(m) ? 'noindex,follow' : '', ld: ldPerson(m, lang, m.photo && new URL(imgURL(m.photo), request.url).href) });
+    image: pic ? { url: pic, alt: m.name } : undefined, robots: waiting(m) ? 'noindex,follow' : '', ld: ldPerson(m, lang, pic, richShort(L.bio, 300)) });
 
   const html = `<!DOCTYPE html>
 <html lang="fr">
@@ -34,6 +35,7 @@ ${DESIGN_CSS}${CHROME_CSS}${FOOTER_CSS}${GLASS_CSS}
 main{min-height:100vh;min-height:100svh}
 .bio{max-width:42ch;font-size:var(--fs-lead);line-height:1.5;letter-spacing:-.014em;text-wrap:pretty}
 .role{margin-bottom:clamp(2rem,3.6vw,3.75rem)}
+.links{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin-top:clamp(2rem,3.6vw,3.25rem);list-style:none;padding:0}
 </style>
 </head>
 <body>
@@ -43,10 +45,11 @@ ${chromeHead(4)}
   <nav class="crumbs" aria-label="Vous êtes ici" data-ia="here"><ol><li><a href="/" data-i="home">Accueil</a></li><li><a href="/#equipe" data-i="team">Équipe</a></li><li aria-current="page"><span>${e(m.name)}</span></li></ol></nav>
   <h1 class="t-hero sheet-t">${e(m.name)}<i class="dot">&#8288;<b></b></i></h1>
   <div class="g sheet-g">
-    <div class="plate c5${m.photo ? '' : ' plate--none'}"${m.photo ? '' : ' aria-hidden="true"'}>${m.photo ? `<img src="${imgURL(m.photo)}" alt="${e(m.name)}">` : ''}</div>
+    <div class="plate c5${m.photo ? '' : ' plate--none'}"${m.photo ? '' : ' aria-hidden="true"'}>${m.photo ? `<img src="${imgURL(m.photo)}" alt="${e(m.name)}" fetchpriority="high" decoding="async">` : ''}</div>
     <div class="h2">
       ${fr.role ? `<p class="t-m role"><span data-l="fr">${e(fr.role)}</span><span data-l="en">${e(en.role)}</span></p>` : ''}
       <div class="bio"><div class="rt" data-l="fr">${richHTML(fr.bio)}</div><div class="rt" data-l="en">${richHTML(en.bio)}</div></div>
+      ${links.length ? `<ul class="links">${links.map(l => `<li><a class="btn" href="${e(l.url)}"${/^mailto:/i.test(l.url) ? '' : ' target="_blank" rel="me noopener"'}><span>${e(l.label)}</span><i class="ar" aria-hidden="true"></i></a></li>`).join('')}</ul>` : ''}
     </div>
   </div>
   ${next ? `<a class="nm-link g next" href="/equipe/${e(next.id)}"><span class="nm">${e(next.name)}</span><span class="nm-role q4" data-i="nextS">Suivant</span></a>` : ''}

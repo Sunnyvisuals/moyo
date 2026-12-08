@@ -231,7 +231,7 @@ function changes() {
   list('projects', a.projects, data.projects.filter(p => !blank(p) || T(p, 'fr', 'title').trim()), { name: p => T(p, 'fr', 'title') || 'Projet sans titre', add: 'nouveau projet', del: 'retiré du site', order: 'Projets', at: '/projets', href: p => T(p, 'fr', 'title').trim() ? '/projets/' + p.id : '/projets',
     diff: (x, y) => [...words(x, y, 'rôle du studio'), x.category !== y.category && 'catégorie', (x.year || '') !== (y.year || '') && 'année', x.cover !== y.cover && 'image principale', !eq(x.images || [], y.images || []) && 'galerie', !eq(x.blocks || [], y.blocks || []) && 'mise en page', !!x.featured !== !!y.featured && (y.featured ? 'mis sur l’accueil' : 'retiré de l’accueil')].filter(Boolean) });
   (data.method || []).forEach((y, k) => { const x = (a.method || [])[k]; if (!x) return; const d = [...words(x, y), x.media !== y.media && (isVideo(y.media) ? 'vidéo' : 'image'), (x.fit || 'center') !== (y.fit || 'center') && 'cadrage', (x.align || 'left') !== (y.align || 'left') && 'alignement'].filter(Boolean); if (d.length) out.push({ t: `Méthode, étape ${k + 1}`, d: d.join(', '), href: '/#methode', step: k, back: () => { data.method[k] = copy(x); } }); });
-  list('team', a.team || [], data.team || [], { name: m => m.name || 'Profil sans nom', add: 'nouveau profil', del: 'retiré de l’équipe', order: 'Équipe', at: '/#equipe', href: m => '/equipe/' + m.id, diff: (x, y) => [...words(x, y, 'titre'), (x.name || '') !== (y.name || '') && 'nom', x.photo !== y.photo && 'portrait'].filter(Boolean) });
+  list('team', a.team || [], data.team || [], { name: m => m.name || 'Profil sans nom', add: 'nouveau profil', del: 'retiré de l’équipe', order: 'Équipe', at: '/#equipe', href: m => '/equipe/' + m.id, diff: (x, y) => [...words(x, y, 'titre'), (x.name || '') !== (y.name || '') && 'nom', x.photo !== y.photo && 'portrait', !eq(x.links || [], y.links || []) && 'liens'].filter(Boolean) });
   list('categories', a.categories, data.categories, { name: c => c.fr || 'Catégorie sans nom', add: 'nouvelle catégorie', del: 'catégorie supprimée', order: 'Catégories', at: '/projets', href: () => '/projets', diff: (x, y) => [x.fr !== y.fr && 'nom', x.en !== y.en && 'anglais'].filter(Boolean) });
   return out;
 }
@@ -693,6 +693,14 @@ function methodView() {
 }
 
 /* ---------- team ---------- */
+/* links of a profile: one field per network; typed as it is known (an address, a handle, a full link), kept as a full link */
+const NETS = [['E-mail', 'mailto:', 'prenom@exemple.fr'], ['LinkedIn', 'https://www.linkedin.com/in/', 'linkedin.com/in/prenom-nom'], ['Instagram', 'https://www.instagram.com/', '@compte'], ['Behance', 'https://www.behance.net/', 'behance.net/compte'], ['Site', 'https://', 'www.exemple.fr']];
+const linkURL = (n, v) => { v = v.trim(); if (!v) return ''; const pre = (NETS.find(x => x[0] === n) || [])[1] || 'https://';
+  if (n === 'E-mail') return 'mailto:' + v.replace(/^mailto:/i, '');
+  if (/^https?:\/\//i.test(v)) return v;
+  if (n !== 'Site' && /^@?[\w.-]+$/.test(v)) return pre + v.replace(/^@/, '');
+  return 'https://' + v.replace(/^\/+/, ''); };
+const linkShow = (n, u) => n === 'E-mail' ? u.replace(/^mailto:/i, '') : u.replace(/^https:\/\/(www\.)?/i, '');
 function teamView() {
   return head('Équipe', '<button type="button" class="btn" data-act="newPerson"><span>Ajouter une personne</span><i class="ar add" aria-hidden="true"></i></button>') + `<ul class="rw">${data.team.map(m => `<li data-s data-o="team:${esc(m.id)}" data-drop="photo" data-to="${m.photo ? 'Changer le portrait' : 'Ajouter un portrait'} de ${esc(m.name || 'ce profil')}"><button type="button" class="grip" aria-label="Déplacer ${esc(m.name || 'ce profil')}. Flèches haut et bas."></button><a class="rw-o" href="#equipe/${esc(m.id)}"><span class="plate${m.photo ? '' : ' plate--none'}">${thumb(m.photo)}${ring}</span><span style="flex:1;min-width:0"><span class="rw-t">${esc(m.name || 'Sans nom')}</span><span class="rw-s">${esc(m.fr?.role)}</span></span>${tec(m.photo, 'photo', 'mini')}<i class="rw-a" aria-hidden="true"></i></a></li>`).join('')}</ul>`;
 }
@@ -700,7 +708,8 @@ function personView(m) {
   const L = lang, t = m[L] || (m[L] = {}), f = m.fr || (m.fr = {}), ph = k => L === 'en' ? f[k] || '' : '', live = JSON.parse(saved).team?.some(x => x.id === m.id);
   return `<div class="vb">${crumbs('equipe', 'Équipe', m.name || 'Nouveau profil')}${langs()}</div><div data-o="team:${esc(m.id)}"><div class="vh"><h1 class="t-xl" tabindex="-1"><span id="who">${esc(m.name || 'Nouveau profil')}</span>${dot}</h1></div>
   <div class="m9"><div class="ed-p">${zone('photo', m.photo, 'Portrait')}<div class="pa">${m.photo ? '' + ib('pick', 'swap', 'Remplacer') + (croppable(m.photo) ? ib('crop', 'crop', 'Rogner', ' data-crop="photo"') : '') + ib('rmPhoto', 'rm', 'Retirer', '', true) : '<button type="button" class="tx" data-act="pick">Ajouter un portrait</button>'}</div>${tec(m.photo, 'photo', 'full')}</div>
-  <div class="ed-f ef">${field('Prénom', 'first', m.first ?? (m.name || '').split(' ')[0], { max: 60 })}${field('Nom', 'last', m.last ?? (m.name || '').split(' ').slice(1).join(' '), { max: 60 })}${field('Titre', L + '.role', t.role, { ph: ph('role') || 'Cofondatrice', w2: 1, max: 120 })}${richField('Biographie' + (L === 'en' ? ' <span class="opt">(vide : le français est repris)</span>' : ''), L + '.bio', t.bio, { ph: richWords(ph('bio')), max: 4000 })}</div></div>
+  <div class="ed-f ef">${field('Prénom', 'first', m.first ?? (m.name || '').split(' ')[0], { max: 60 })}${field('Nom', 'last', m.last ?? (m.name || '').split(' ').slice(1).join(' '), { max: 60 })}${field('Titre, sous le nom', L + '.role', t.role, { ph: ph('role') || 'Cofondatrice', w2: 1, max: 120 })}${richField('Biographie' + (L === 'en' ? ' <span class="opt">(vide : le français est repris)</span>' : ''), L + '.bio', t.bio, { ph: richWords(ph('bio')), max: 4000 })}</div></div>
+  <section class="sct"><h2>Liens</h2><p class="hint" style="margin:-.5rem 0 1.5rem">Ils s’affichent sous la biographie. Laissez vide ce qui ne sert pas.</p><div class="ef">${NETS.map(([n, , hint]) => { const l = (m.links || []).find(x => x.label === n); return `<label class="fld"><span class="fl">${n}</span><input type="${n === 'E-mail' ? 'email' : 'text'}" data-link="${n}" value="${esc(l ? linkShow(n, l.url) : '')}" maxlength="300" placeholder="${esc(hint)}" autocomplete="off" spellcheck="false" autocapitalize="none"${n === 'E-mail' ? '' : ' inputmode="url"'}></label>`; }).join('')}</div></section>
   <section class="sct"><h2>Adresse</h2><div class="ef">${field('moyo-d0n.pages.dev/equipe/', 'id', m.id, { max: 60 })}</div><div class="pa" style="margin-top:22px;justify-content:space-between">${live ? `<a class="tx" href="/equipe/${esc(m.id)}" target="_blank" rel="noopener">Voir la page en ligne ↗</a>` : '<span></span>'}<button type="button" class="tx red" data-act="rmPerson">Retirer de l’équipe</button></div></section></div>`;
 }
 
@@ -804,6 +813,8 @@ async function changePass(F) {
    ===================================================================================================== */
 const V = $('#view');
 V.addEventListener('input', e => {
+  if (e.target.dataset.link) { const o = objOf(e.target); if (!o) return; const mine = $$('[data-link]', V).map(i => ({ label: i.dataset.link, url: linkURL(i.dataset.link, i.value) })).filter(l => l.url);
+    o.links = [...mine, ...(o.links || []).filter(l => !NETS.some(n => n[0] === l.label))].slice(0, 6); return touched(); }
   const k = e.target.dataset.k, o = k && objOf(e.target); if (!o) return; e.target.removeAttribute('aria-invalid');
   const rich = e.target.isContentEditable, v = rich ? richText(e.target) : e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   if (rich) richShow(e.target);
