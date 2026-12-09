@@ -44,7 +44,7 @@ ${chromeHead(1)}
   <nav class="crumbs" aria-label="Vous êtes ici" data-ia="here"><ol><li><a href="/" data-i="home">Accueil</a></li><li><a href="/projets" data-i="proj">Projets</a></li><li aria-current="page"><span ${two(fr.title, en.title)}</span></li></ol></nav>
   <h1 class="t-hero sheet-t"><span ${two(fr.title, en.title)}</span><i class="dot">&#8288;<b></b></i></h1>
   <div class="g sheet-g">
-    <div class="plate c5${p.cover ? '' : ' plate--none'}"${p.cover ? '' : ' aria-hidden="true"'}>${plateInner(p, fr.title).replace('loading="lazy"', 'fetchpriority="high"')}</div>
+    <div class="plate c5${p.cover ? '' : ' plate--none'}"${p.cover ? '' : ' aria-hidden="true"'}>${plateInner(p, fr.title).replace('loading="lazy"', `fetchpriority="high" data-alt-en="${e(en.title)}"`)}</div>
     <div class="h2">
       <div class="t-lead"><div class="rt" data-l="fr">${richHTML(fr.desc)}</div><div class="rt" data-l="en">${richHTML(en.desc)}</div></div>
       <dl class="facts">${fact('fCat', 'Catégorie', kind('fr'), kind('en'))}${fact('fRole', 'Rôle', fr.role, en.role)}${fact('fPlace', 'Lieu', fr.place, en.place)}${fact('fYear', 'Année', p.year, p.year)}</dl>
@@ -52,7 +52,7 @@ ${chromeHead(1)}
     </div>
   </div>
   <!--blocks-->${bkHTML(p.blocks, fr.title)}<!--/blocks-->
-  <div class="gallery">${(p.images || []).map(id => `<img src="${imgURL(id)}" alt="" loading="lazy" decoding="async">`).join('')}</div>
+  <div class="gallery">${(p.images || []).map((id, n, all) => `<img src="${imgURL(id)}" alt="${e(fr.title)} (${n + 1}/${all.length})" data-alt-en="${e(en.title)} (${n + 1}/${all.length})" loading="lazy" decoding="async">`).join('')}</div>
   ${nx ? `<a class="nm-link g next" href="/projets/${e(nx.id)}"><span class="nm" ${two(txt(nx, 'fr').title, txt(nx, 'en').title)}</span><span class="nm-role q4" data-i="nextP">Projet suivant</span></a>` : ''}
 </main></div>
 ${footerHTML(data.team)}

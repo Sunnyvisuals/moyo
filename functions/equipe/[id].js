@@ -17,8 +17,9 @@ export async function page({ params, env, request }, lang = 'fr') {
   const m = team[i], next = team.length > 1 ? team[(i + 1) % team.length] : null;
   const fr = m.fr || {}, en = { role: m.en?.role || fr.role, bio: m.en?.bio || fr.bio };
   const L = lang === 'en' ? en : fr, what = lang === 'en' ? 'Moyo, creative studio based on the French Riviera.' : 'Moyo, studio créatif basé en Provence-Alpes-Côte d’Azur.';
+  const pic = m.photo && new URL(imgURL(m.photo), request.url).href; // the portrait is the preview of a shared profile
   const meta = head({ path: '/equipe/' + encodeURIComponent(m.id), lang, title: [m.name, L.role].filter(Boolean).join(', ') + ' · Moyo Studio', desc: `${[m.name, L.role].filter(Boolean).join(', ')}. ${what}`, type: 'profile',
-    robots: waiting(m) ? 'noindex,follow' : '', ld: ldPerson(m, lang, m.photo && new URL(imgURL(m.photo), request.url).href) });
+    image: pic ? { url: pic, alt: m.name } : undefined, robots: waiting(m) ? 'noindex,follow' : '', ld: ldPerson(m, lang, pic) });
 
   const html = `<!DOCTYPE html>
 <html lang="fr">
