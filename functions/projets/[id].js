@@ -20,7 +20,7 @@ export async function page({ params, env, request }, lang = 'fr') {
   const fr = txt(p, 'fr'), en = txt(p, 'en'), kind = l => [catLabel(data, p.category, l), (l === 'en' ? en : fr).type].filter(Boolean).join(', ');
   const fact = (k, label, f, g) => f ? `<div><dt data-i="${k}">${label}</dt><dd ${two(f, g)}</dd></div>` : '';
   const L = lang === 'en' ? en : fr, pic = p.cover && new URL(imgURL(p.cover), origin).href, cut = /^\/proj\/(\w+)\.jpg$/.exec(p.cover || ''); // the pictures of the start exist cut for a preview
-  const meta = head({ path: '/projets/' + encodeURIComponent(p.id), lang, title: [L.title, L.type].filter(Boolean).join(', ') + ' · Moyo Studio', ogTitle: L.title + ' · Moyo Studio', desc: richShort(L.desc), type: 'article',
+  const meta = head({ path: '/projets/' + encodeURIComponent(p.id), lang, title: [L.title, L.type].filter(Boolean).join(', ') + ' · Moyo Studio', ogTitle: L.title + ' · Moyo Studio', desc: richShort(L.desc, 158), og: richShort(L.desc), type: 'article', // 158: what a results page shows whole; the link preview takes more
     image: cut ? { url: `${SITE}/og/${cut[1]}.jpg`, w: 1200, h: 630, alt: L.title } : pic ? { url: pic, alt: L.title } : undefined, robots: sample(p, seed) ? 'noindex,follow' : '', ld: ldWork(p, { ...L, desc: richWords(L.desc) }, pic, lang) });
 
   const html = `<!DOCTYPE html>

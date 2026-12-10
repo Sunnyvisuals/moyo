@@ -2,7 +2,7 @@
 import seed from '../../data/projects.json';
 import { getData } from '../_lib/store.js';
 import { english } from '../_lib/english.js';
-import { fresh } from '../_lib/fresh.js';
+import { fresh, pick } from '../_lib/fresh.js';
 import { featuredOf } from '../../shared/render.js';
 import { HOME, LIST, PRIVACY, LEGAL, LOST, head, ldHome, ldList, sample } from '../../shared/seo.js';
 import { page as project } from '../projets/[id].js';
@@ -19,7 +19,7 @@ export async function onRequestGet(ctx) {
   }
   if (a === 'projets' && parts.length === 1) {
     const data = await getData(env), real = data.projects.filter(p => !sample(p, seed));
-    return english(await fresh(await asset('/projets'), 'all', env), { head: head({ path: '/projets', lang: 'en', ...LIST.en, ld: ldList(real, 'en') }), rows: data.projects });
+    return pick(await english(await fresh(await asset('/projets'), 'all', env), { head: head({ path: '/projets', lang: 'en', ...LIST.en, ld: ldList(real, 'en') }), rows: data.projects }), new URL(request.url), env, 'en'); // filtered after the rows are written in English
   }
   if (a === 'confidentialite' && parts.length === 1) return english(await fresh(await asset('/confidentialite'), 'legal', env), { head: head({ path: '/confidentialite', lang: 'en', ...PRIVACY.en }) });
   if (a === 'mentions-legales' && parts.length === 1) {

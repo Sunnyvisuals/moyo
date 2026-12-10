@@ -42,6 +42,13 @@ function featuredOf(data) {
   return f.length ? f : all.slice(0, 6);
 }
 
+/* the filters of /projets, drawn with the page (the list must not move when the script comes): one word per category, how many said once (#count) */
+function filtersHTML(data, list, lang, cat = 'all') {
+  const btn = (id, label, n) => `<button type="button" data-cat="${escHTML(id)}" aria-pressed="${id === cat}"${n ? '' : ' disabled'}>${escHTML(label)}</button>`;
+  return btn('all', lang === 'en' ? 'All' : 'Tous', list.length) + (data.categories || []).map(c => btn(c.id, catLabel(data, c.id, lang), list.filter(p => p.category === c.id).length)).join('');
+}
+const countText = (data, n, cat, lang) => (lang === 'en' ? `${n} project${n > 1 ? 's' : ''}` : `${n} projet${n > 1 ? 's' : ''}`) + (cat === 'all' ? '' : ', ' + catLabel(data, cat, lang));
+
 function rowsHTML(list, lang) {
   return list.map((p, i) => rowHTML(p, i, lang)).join('');
 }
@@ -68,4 +75,4 @@ function dataJSON(data) {
   return JSON.stringify(data, (k, v) => k === 'blocks' ? undefined : v).replace(/</g, '\\u003c');
 }
 
-export { escHTML, imgURL, catLabel, txt, plateInner, metaText, rowHTML, featuredOf, rowsHTML, stepsHTML, tabsHTML, isVideo, dataJSON, enBlock };
+export { escHTML, imgURL, catLabel, txt, plateInner, metaText, rowHTML, featuredOf, rowsHTML, filtersHTML, countText, stepsHTML, tabsHTML, isVideo, dataJSON, enBlock };

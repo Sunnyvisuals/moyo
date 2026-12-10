@@ -3,7 +3,7 @@
      are replaced on the fly with the current ones, so the pages stay complete without JavaScript.
    - In the preview of the admin, the pages are made with what is not published yet (_lib/preview.js).
    - Adds a few security headers everywhere, and keeps /admin out of search engines. */
-import { fresh } from './_lib/fresh.js';
+import { fresh, pick } from './_lib/fresh.js';
 import { draftOf, preview } from './_lib/preview.js';
 import { legalOf } from './_lib/legal.js';
 
@@ -33,6 +33,7 @@ export async function onRequest(ctx) {
   const isHTML = (res.headers.get('Content-Type') || '').includes('text/html');
 
   if (page && isHTML && res.ok && !drawn) res = await fresh(res, page, env);
+  if (page === 'all' && isHTML && res.ok && !drawn) res = await pick(res, url, env);
 
   // contact form posted without JavaScript: say so on the page it lands on
   if (page === 'home' && isHTML && res.ok && (url.searchParams.has('envoye') || url.searchParams.has('erreur'))) {
