@@ -39,7 +39,7 @@ Site : https://moyo-d0n.pages.dev
 | Adresse | Contenu |
 | --- | --- |
 | `/` | La page d'accueil. La section Projets montre les projets marqués « accueil » (★) |
-| `/projets` | Tous les projets, filtrés par catégorie (`/projets?cat=identite`) |
+| `/projets` | Tous les projets, filtrés par catégorie (`/projets?cat=identite`). Le serveur envoie la page déjà filtrée, filtres compris : rien ne bouge à l’arrivée du script |
 | `/projets/<id>` | Un projet. Depuis l'accueil ou la liste, il s'ouvre en fiche par-dessus la page ; partagé, rechargé ou ouvert dans un onglet, c'est cette page |
 | `/equipe/<id>` | Un profil |
 | `/en`, `/en/projets`… | Les mêmes pages en anglais, rendues par le serveur (`functions/en`) |

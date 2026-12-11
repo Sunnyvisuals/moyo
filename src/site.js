@@ -31,17 +31,13 @@ let cat = filters ? new URLSearchParams(location.search).get('cat') || 'all' : '
 if (cat !== 'all' && !DATA.categories.some(c => c.id === cat)) cat = 'all';
 const visible = () => ALL.map((p, i) => i).filter(i => cat === 'all' || ALL[i].category === cat);
 
-function renderFilters() {
-  const btn = (id, label, n) => `<button type="button" data-cat="${escHTML(id)}" aria-pressed="${id === cat}"${n ? '' : ' disabled'}>${escHTML(label)}</button>`; // how many: said once above the list (#count), not after each word
-  filters.innerHTML = btn('all', lang === 'en' ? 'All' : 'Tous', ALL.length) +
-    DATA.categories.map(c => btn(c.id, catLabel(DATA, c.id, lang), ALL.filter(p => p.category === c.id).length)).join('');
-}
+function renderFilters() { filters.innerHTML = filtersHTML(DATA, ALL, lang, cat); }
 function applyFilter() {
   const vis = new Set(visible()), n = vis.size;
   $$('#projects > li').forEach((li, i) => { li.hidden = !vis.has(i); });
   $$('button', filters).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
   $('#empty').hidden = n > 0;
-  $('#count').textContent = (lang === 'en' ? `${n} project${n > 1 ? 's' : ''}` : `${n} projet${n > 1 ? 's' : ''}`) + (cat === 'all' ? '' : ', ' + catLabel(DATA, cat, lang));
+  $('#count').textContent = countText(DATA, n, cat, lang);
 }
 if (filters) filters.addEventListener('click', e => {
   const b = e.target.closest('button[data-cat]');

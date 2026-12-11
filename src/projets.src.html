@@ -19,7 +19,6 @@ main{min-height:100vh;min-height:100svh;padding:calc(var(--hdr) + clamp(1.5rem,4
 .filters button:hover{color:var(--ink)}
 .filters button[aria-pressed="true"]{color:var(--klein)}
 .filters button:disabled{opacity:.42;cursor:default;color:var(--mute)}
-html:not(.js) .filters{display:none}
 .index{row-gap:clamp(3.5rem,6vw,6.5rem)}
 .index>li{grid-column:span 3}
 .index>li[hidden]{display:none}
@@ -32,6 +31,7 @@ html:not(.js) .filters{display:none}
 @media (max-width:480px){.index>li{grid-column:1/-1}}
 @media (prefers-reduced-motion:no-preference){::view-transition-group(*){animation-duration:.6s;animation-timing-function:var(--ease)}}
 </style>
+<noscript><style>.filters{display:none}</style></noscript><!-- the filters need the script; with it they are there from the first image, so the list does not move -->
 </head>
 <body>
 <a class="skip" href="#main" data-i="skip">Aller au contenu</a>
@@ -40,8 +40,8 @@ __CHROME_HEAD__
 <div class="under"><main id="main">
   <nav class="crumbs" aria-label="Vous êtes ici" data-ia="here"><ol><li><a href="/" data-i="home">Accueil</a></li><li aria-current="page"><span data-i="title2">Projets</span></li></ol></nav>
   <h1 class="t-hero page-t"><span data-i="title">Projets</span><i class="dot">&#8288;<b></b></i></h1>
-  <div class="filters" id="filters" role="group" aria-label="Filtrer par catégorie" data-ia="filtersAria"></div>
-  <p class="sr" id="count" aria-live="polite"></p>
+  <div class="filters" id="filters" role="group" aria-label="Filtrer par catégorie" data-ia="filtersAria">__FILTERS__</div>
+  <p class="sr" id="count" aria-live="polite">__COUNT__</p>
   <ol class="g index" id="projects">__ROWS__</ol>
   <p class="empty" id="empty" hidden data-i="empty">Aucun projet dans cette catégorie pour l’instant.</p>
   <a class="nm-link g next" href="/#contact"><span class="nm" data-i="contact">Contact</span><span class="nm-role q4" data-i="nextS">Étape suivante</span></a>

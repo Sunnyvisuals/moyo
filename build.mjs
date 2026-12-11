@@ -18,7 +18,7 @@ const read = p => fs.readFileSync(r(p), 'utf8');
 const out = (p, s) => { fs.mkdirSync(path.dirname(r(p)), { recursive: true }); fs.writeFileSync(r(p), s); return s.length; };
 const fill = (s, map) => Object.entries(map).reduce((acc, [k, v]) => acc.split(k).join(v), s);
 
-const { rowsHTML, featuredOf, stepsHTML, tabsHTML, dataJSON } = await import(pathToFileURL(r('shared/render.js')).href);
+const { rowsHTML, featuredOf, stepsHTML, tabsHTML, dataJSON, filtersHTML, countText } = await import(pathToFileURL(r('shared/render.js')).href);
 const { DESIGN_CSS, LAW_CSS, sheetHTML, headCommon, iconLinks, scripts } = await import(pathToFileURL(r('shared/design.js')).href);
 const { SITE, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, head, ldHome, ldList, sample } = await import(pathToFileURL(r('shared/seo.js')).href);
 const { CHROME, CHROME_ARIA, FOOT_EN } = await import(pathToFileURL(r('shared/i18n.js')).href);
@@ -57,6 +57,8 @@ const sizes = {
     __META__: head({ path: '/projets', ...LIST.fr, ld: ldList(seed.projects.filter(p => !sample(p, seed))) }),
     __CHROME_HEAD__: chromeHead(1),
     __ROWS__: rowsHTML(seed.projects, 'fr'),
+    __FILTERS__: filtersHTML(seed, seed.projects, 'fr'),
+    __COUNT__: countText(seed, seed.projects.length, 'all', 'fr'),
     __FOOTER__: footerHTML(seed.team)
   })),
   'confidentialite.html': out('dist/confidentialite.html', fill(read('src/confidentialite.src.html'), { __LAW__: LAW_CSS, ...common, __META__: head({ path: '/confidentialite', ...PRIVACY.fr }), __CHROME_HEAD__: chromeHead(0), __FOOTER__: footerHTML(seed.team) })),
