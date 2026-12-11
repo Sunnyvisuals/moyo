@@ -43,6 +43,12 @@ export async function onRequest(ctx) {
       .transform(res);
   }
 
+  // newsletter posted without JavaScript (functions/api/subscribe.js): say so under the field
+  if (page === 'home' && isHTML && res.ok && url.searchParams.has('inscrit')) {
+    const ok = url.searchParams.get('inscrit') === '1';
+    res = new HTMLRewriter().on('#subMsg', { element: el => { el.setInnerContent(ok ? 'Merci, à très vite.' : 'L’inscription n’a pas pu se faire. Vérifiez l’adresse et réessayez.'); } }).transform(res);
+  }
+
   // no link to the legal notice while it is not online (functions/_lib/legal.js)
   if (isHTML && !url.pathname.startsWith('/admin') && !(await legalOf(env)).online) res = new HTMLRewriter().on('a[data-i="fLegal"]', { element: el => { el.remove(); } }).transform(res);
 

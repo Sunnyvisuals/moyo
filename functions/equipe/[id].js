@@ -64,5 +64,5 @@ ${scripts}
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
 }
 
-export const onRequestGet = async ctx => (await page(ctx)) || Response.redirect(new URL('/#equipe', ctx.request.url).toString(), 302);
+export const onRequestGet = async ctx => (await page(ctx)) || ctx.next(); // unknown: the 404 page, as for a project (a redirect to the home page was a soft 404 for search engines)
 export const onRequestHead = onRequestGet;
