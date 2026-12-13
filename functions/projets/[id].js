@@ -20,8 +20,10 @@ export async function page({ params, env, request }, lang = 'fr') {
   const fr = txt(p, 'fr'), en = txt(p, 'en'), kind = l => [catLabel(data, p.category, l), (l === 'en' ? en : fr).type].filter(Boolean).join(', ');
   const fact = (k, label, f, g) => f ? `<div><dt data-i="${k}">${label}</dt><dd ${two(f, g)}</dd></div>` : '';
   const L = lang === 'en' ? en : fr, pic = p.cover && new URL(imgURL(p.cover), origin).href, cut = /^\/proj\/(\w+)\.jpg$/.exec(p.cover || ''); // the pictures of the start exist cut for a preview
-  const meta = head({ path: '/projets/' + encodeURIComponent(p.id), lang, title: [L.title, L.type].filter(Boolean).join(', ') + ' · Moyo Studio', ogTitle: L.title + ' · Moyo Studio', desc: richShort(L.desc), type: 'article',
-    image: cut ? { url: `${SITE}/og/${cut[1]}.jpg`, w: 1200, h: 630, alt: L.title } : pic ? { url: pic, alt: L.title } : undefined, robots: sample(p, seed) ? 'noindex,follow' : '', ld: ldWork(p, { ...L, desc: richWords(L.desc) }, pic, lang) });
+  // a project put online without a text still says what it is, to search engines and in a shared link
+  const said = [L.title, kind(lang), p.year].filter(Boolean).join(', ') + (lang === 'en' ? '. A project by Moyo Studio, a creative studio on the French Riviera.' : '. Un projet de Moyo Studio, studio créatif en Provence-Alpes-Côte d’Azur.');
+  const meta = head({ path: '/projets/' + encodeURIComponent(p.id), lang, title: [L.title, L.type].filter(Boolean).join(', ') + ' · Moyo Studio', ogTitle: L.title + ' · Moyo Studio', desc: richShort(L.desc) || said, type: 'article',
+    image: cut ? { url: `${SITE}/og/${cut[1]}.jpg`, w: 1200, h: 630, alt: L.title } : pic ? { url: pic, alt: L.title } : undefined, robots: sample(p, seed) ? 'noindex,follow' : '', ld: ldWork(p, { ...L, desc: richWords(L.desc) || said }, pic, lang) });
 
   const html = `<!DOCTYPE html>
 <html lang="fr">

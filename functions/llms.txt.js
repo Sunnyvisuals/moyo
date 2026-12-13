@@ -77,3 +77,6 @@ ${works('en')}
 `;
   return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 }
+
+// a robot may ask with HEAD first (the same answer, without the body)
+export const onRequestHead = onRequestGet;

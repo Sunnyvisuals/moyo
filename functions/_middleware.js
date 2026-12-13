@@ -34,13 +34,18 @@ export async function onRequest(ctx) {
 
   if (page && isHTML && res.ok && !drawn) res = await fresh(res, page, env);
 
-  // contact form posted without JavaScript: say so on the page it lands on
-  if (page === 'home' && isHTML && res.ok && (url.searchParams.has('envoye') || url.searchParams.has('erreur'))) {
+  // a form posted without JavaScript (functions/_lib/auth.js backTo): say what happened on the page it lands on, in its language
+  const en = /^\/en(\/|$)/.test(url.pathname), home = page === 'home' || url.pathname === '/en' || url.pathname === '/en/';
+  if (home && isHTML && res.ok && (url.searchParams.has('envoye') || url.searchParams.has('erreur'))) {
     const ok = url.searchParams.has('envoye');
     res = new HTMLRewriter()
-      .on('#ctStatus', { element: el => { el.setInnerContent(ok ? 'Message envoyé. Merci !' : 'Le message n’a pas pu partir. Vérifiez les champs et réessayez.'); if (!ok) el.setAttribute('class', 'f-status err'); } })
+      .on('#ctStatus', { element: el => { el.setInnerContent(ok ? (en ? 'Message sent. Thank you!' : 'Message envoyé. Merci !') : (en ? 'The message could not be sent. Check the fields and try again.' : 'Le message n’a pas pu partir. Vérifiez les champs et réessayez.')); if (!ok) el.setAttribute('class', 'f-status err'); } })
       .transform(res);
   }
+  const sub = isHTML && res.ok && url.searchParams.get('inscription');
+  if (sub === 'ok' || sub === 'erreur') res = new HTMLRewriter()
+    .on('#subMsg', { element: el => { el.setInnerContent(sub === 'ok' ? (en ? 'Thank you, see you soon.' : 'Merci, à très vite.') : (en ? 'The sign-up did not go through. Check the address and try again.' : 'L’inscription n’a pas abouti. Vérifiez l’adresse et réessayez.')); } })
+    .transform(res);
 
   // no link to the legal notice while it is not online (functions/_lib/legal.js)
   if (isHTML && !url.pathname.startsWith('/admin') && !(await legalOf(env)).online) res = new HTMLRewriter().on('a[data-i="fLegal"]', { element: el => { el.remove(); } }).transform(res);

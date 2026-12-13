@@ -68,4 +68,4 @@ function dataJSON(data) {
   return JSON.stringify(data, (k, v) => k === 'blocks' ? undefined : v).replace(/</g, '\\u003c');
 }
 
-export { escHTML, imgURL, catLabel, txt, plateInner, metaText, rowHTML, featuredOf, rowsHTML, stepsHTML, tabsHTML, isVideo, dataJSON, enBlock };
+export { escHTML, imgURL, catLabel, txt, plateInner, metaText, featuredOf, rowsHTML, stepsHTML, tabsHTML, isVideo, dataJSON, enBlock };

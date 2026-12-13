@@ -30,3 +30,6 @@ async function film(request, env, id, etag) {
   if (from > to || from >= size) return new Response(null, { status: 416, headers: { ...head, 'Content-Range': `bytes */${size}` } });
   return new Response(value.slice(from, to + 1), { status: 206, headers: { ...head, 'Content-Range': `bytes ${from}-${to}/${size}`, 'Content-Length': String(to - from + 1) } });
 }
+
+// a robot may ask with HEAD first (the same answer, without the body)
+export const onRequestHead = onRequestGet;

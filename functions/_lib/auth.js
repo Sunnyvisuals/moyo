@@ -103,3 +103,11 @@ export function json(body, status = 200, headers = {}) {
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers }
   });
 }
+
+/* A form posted without JavaScript goes back to the page it was sent from (the English one stays English), with what happened in the address. */
+export function backTo(request, query, hash, home) {
+  const at = new URL(request.url); let path = '/';
+  try { const r = new URL(request.headers.get('Referer') || ''); if (r.origin === at.origin && !/^\/(api|admin)(\/|$)/.test(r.pathname)) path = r.pathname; } catch (_) {}
+  if (home) path = /^\/en(\/|$)/.test(path) ? '/en' : '/';
+  return Response.redirect(new URL(path + '?' + query + '#' + hash, at.origin).toString(), 303);
+}

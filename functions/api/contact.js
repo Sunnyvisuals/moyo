@@ -1,6 +1,6 @@
 /* Contact form. Accepts JSON (the page's script) or a plain form post (no JavaScript).
    Messages are kept in KV under "msg:<15-digit time>-<8 hex>" and read from /admin. */
-import { json, foreign, ipOf } from '../_lib/auth.js';
+import { json, foreign, ipOf, backTo } from '../_lib/auth.js';
 
 const TYPES = ['identite', 'site', 'donnees', 'motion', 'audiovisuel', 'communication', 'autre'];
 const BUDGETS = ['lt5', '5-15', '15-40', 'gt40', 'tbd'];
@@ -13,7 +13,7 @@ const esc = (v) => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 export async function onRequestPost({ request, env }) {
   const isForm = !(request.headers.get('Content-Type') || '').includes('application/json');
   const reply = (ok, status, message) => isForm
-    ? Response.redirect(new URL(ok ? '/?envoye=1#contact' : '/?erreur=1#contact', request.url).toString(), 303)
+    ? backTo(request, ok ? 'envoye=1' : 'erreur=1', 'contact', true)
     : json(ok ? { ok: true } : { error: true, message }, status);
 
   if (foreign(request)) return reply(false, 403, 'Envoyez le message depuis le site.');
