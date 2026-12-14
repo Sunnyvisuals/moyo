@@ -137,8 +137,8 @@ export function validate(input) {
     team.push({
       id, name, first, last,
       photo: typeof m.photo === 'string' && PICTURE.test(m.photo) ? m.photo : null,
-      fr: { role: str(m.fr?.role, 120), bio: str(m.fr?.bio, 4000), phrase: str(m.fr?.phrase, 80) },
-      en: { role: str(m.en?.role, 120), bio: str(m.en?.bio, 4000), phrase: str(m.en?.phrase, 80) },
+      fr: { role: str(m.fr?.role, 120), bio: str(m.fr?.bio, 4000) },
+      en: { role: str(m.en?.role, 120), bio: str(m.en?.bio, 4000) },
       links
     });
   }
