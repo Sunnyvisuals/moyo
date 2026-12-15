@@ -175,7 +175,7 @@ async function enter(from) {
 /* =====================================================================================================
    Data
    ===================================================================================================== */
-const imagesOf = d => { const s = new Set(); for (const p of d.projects) { if (p.cover) s.add(p.cover); (p.images || []).forEach(i => s.add(i)); bkFiles(p.blocks).forEach(i => s.add(i)); } for (const m of d.team || []) if (m.photo) s.add(m.photo); for (const m of d.method || []) { if (m.media) s.add(m.media); if (m.poster) s.add(m.poster); } return s; };
+const imagesOf = d => { const s = new Set(); for (const p of d.projects) { if (p.cover) s.add(p.cover); if (p.share) s.add(p.share); (p.images || []).forEach(i => s.add(i)); bkFiles(p.blocks).forEach(i => s.add(i)); } for (const m of d.team || []) if (m.photo) s.add(m.photo); for (const m of d.method || []) { if (m.media) s.add(m.media); if (m.poster) s.add(m.poster); } return s; };
 function setData(d) { data = bkAdopt(d); saved = JSON.stringify(d); savedImages = imagesOf(d); offered = null; const f = store.get(DRAFT); if (f) try { const x = JSON.parse(f); if (x && x.data && JSON.stringify(x.data) !== saved) offered = x; else store.set(DRAFT, null); } catch (_) { store.set(DRAFT, null); } }
 const dirty = () => !!data && JSON.stringify(data) !== saved;
 let draftT;
@@ -197,13 +197,26 @@ function drop(id) { if (!id || id[0] === '/' || savedImages.has(id) || imagesOf(
 /* the object a field belongs to: data-o="project:<id>" | "team:<id>" | "method:<n>" | "cat:<id>" */
 function objOf(el) { const b = el.closest('[data-o]'); if (!b) return null; const [k, v] = b.dataset.o.split(/:(.*)/); return k === 'block' ? bkAt(v)[1] : k === 'project' ? data.projects.find(p => p.id === v) : k === 'team' ? data.team.find(p => p.id === v) : k === 'method' ? data.method[+v] : k === 'cat' ? data.categories.find(c => c.id === v) : null; }
 
+/* a project shared on a network shows its main image: cut once to 1200 × 630, in JPEG, which every network reads (WebP is not read by all) */
+async function shares(say) {
+  for (const p of data.projects) {
+    const c = p.cover; if (!c || c[0] === '/' || !/\.(webp|jpg|png|avif)$/.test(c)) { delete p.share; delete p.shareOf; continue; }
+    if (p.share && p.shareOf === c) continue;
+    try {
+      say?.(); const b = await createImageBitmap(await (await fetch(imgURL(c))).blob()), k = document.createElement('canvas'), W = 1200, H = 630; k.width = W; k.height = H;
+      const z = Math.max(W / b.width, H / b.height), w = b.width * z, h = b.height * z, x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, (W - w) / 2, (H - h) / 2, w, h); b.close?.();
+      const blob = await new Promise(r => k.toBlob(r, 'image/jpeg', .84)); if (!blob) continue;
+      p.share = await send(blob, 'image/jpeg'); p.shareOf = c;
+    } catch (_) {} // without it, the main image is shared as it is
+  }
+}
 async function publish() { // true when it is online, null when something is missing
   const p = data.projects.find(x => !x.fr.title.trim() && !blank(x)), m = data.method.findIndex(x => !x.fr.title.trim()), t = data.team.find(x => !(x.name || '').trim());
   data.projects = data.projects.filter(x => !blank(x) || x.fr.title.trim());
   const wrong = p ? ['projets/' + p.id, '.vt', 'Ce projet n’a pas de titre en français.'] : m >= 0 ? ['methode', `[data-o="method:${m}"] .a`, 'Chaque étape a besoin d’un titre en français.'] : t ? ['equipe/' + t.id, '[data-k="first"]', 'Ce profil n’a pas de nom.'] : null;
   if (wrong) { shutPreview(true); lang = 'fr'; location.hash = wrong[0]; setTimeout(() => { const f = $(wrong[1]); if (f) { f.setAttribute('aria-invalid', 'true'); f.focus(); f.scrollIntoView({ block: 'center' }); } }, 120); toast(wrong[2], true); return null; }
   undo = null; $('#toast').textContent = ''; const s = $('#status'); $('#save').disabled = true; s.classList.add('busy'); $('span', s).textContent = 'Publication…';
-  let done = false; try { const r = await post('/api/projects', data, 'PUT'); store.set(DRAFT, null); setData(r.data); render(true); toast('Publié. Le site est à jour.'); done = true; } catch (e) { fail(e); }
+  let done = false; try { await shares(() => { $('span', s).textContent = 'Aperçus de partage…'; }); $('span', s).textContent = 'Publication…'; const r = await post('/api/projects', data, 'PUT'); store.set(DRAFT, null); setData(r.data); render(true); toast('Publié. Le site est à jour.'); done = true; } catch (e) { fail(e); }
   s.classList.remove('busy'); if (data) touched(); return done;
 }
 $('#save').addEventListener('click', publish);
@@ -382,7 +395,8 @@ function arrive() {
 }
 
 function render(keep) {
-  route = parse(); const V = $('#view'), y = scrollY;
+  const V = $('#view'); if (V.contains(document.activeElement)) document.activeElement.blur(); // a field being left commits first (its change may give the project its address): never after the view is drawn with the old one
+  route = parse(); const y = scrollY;
   V.innerHTML = (offered ? `<div class="df"><p>Un brouillon du ${esc(when(offered.at))} n’a pas été publié.</p><button type="button" class="tx" data-act="draftYes">Le reprendre</button><button type="button" class="tx red" data-act="draftNo">L’oublier</button></div>` : '') + VIEWS[route[0]]();
   if (route[0] === 'projets' && !route[1]) sortable($('.rw', V), (a, b) => moved(data.projects, a, b)); if (route[0] === 'equipe' && !route[1]) sortable($('.rw', V), (a, b) => moved(data.team, a, b));
   if (route[0] === 'categories') sortable($('.ct', V), (a, b) => moved(data.categories, a, b));

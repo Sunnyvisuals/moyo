@@ -2,7 +2,7 @@
    so the pages stay complete without JavaScript. page: 'home', 'all', or 'legal' (only the footer changes there). */
 import { getData, hasStored } from './store.js';
 import seed from '../../data/projects.json';
-import { rowsHTML, featuredOf, stepsHTML, tabsHTML, dataJSON } from '../../shared/render.js';
+import { rowsHTML, filtersHTML, featuredOf, stepsHTML, tabsHTML, dataJSON } from '../../shared/render.js';
 import { creditLinks, teamRows } from '../../shared/chrome.js';
 import { ldHome, ldList, sample } from '../../shared/seo.js';
 
@@ -12,6 +12,7 @@ export async function fresh(res, page, env) {
   const ld = page === 'home' ? ldHome(data.team) : ldList(data.projects.filter(p => !sample(p, seed)));
   return new HTMLRewriter()
     .on('#projects', { element: el => { el.setInnerContent(rowsHTML(list, 'fr'), { html: true }); } })
+    .on('#filters', { element: el => { el.setInnerContent(filtersHTML(data, data.projects, 'fr'), { html: true }); } })
     .on('.fby', { element: el => { el.setInnerContent(creditLinks(data.team), { html: true }); } })
     .on('.names', { element: el => { el.setInnerContent(teamRows(data.team), { html: true }); } })
     .on('#mthSteps', { element: el => { el.setInnerContent(stepsHTML(data.method), { html: true }); } })

@@ -68,4 +68,10 @@ function dataJSON(data) {
   return JSON.stringify(data, (k, v) => k === 'blocks' ? undefined : v).replace(/</g, '\\u003c');
 }
 
-export { escHTML, imgURL, catLabel, txt, plateInner, metaText, rowHTML, featuredOf, rowsHTML, stepsHTML, tabsHTML, isVideo, dataJSON, enBlock };
+/* the filters of /projets: drawn with the page (nothing moves when the script arrives); a category without a project cannot be chosen.
+   How many is said once above the list (#count), not after each word. */
+function filtersHTML(data, list, lang, cat = 'all') {
+  const btn = (id, label, n) => `<button type="button" data-cat="${escHTML(id)}" aria-pressed="${id === cat}"${n ? '' : ' disabled'}>${escHTML(label)}</button>`;
+  return btn('all', lang === 'en' ? 'All' : 'Tous', list.length) + (data.categories || []).map(c => btn(c.id, catLabel(data, c.id, lang), list.filter(p => p.category === c.id).length)).join('');
+}
+export { escHTML, imgURL, catLabel, txt, plateInner, metaText, rowHTML, featuredOf, rowsHTML, filtersHTML, stepsHTML, tabsHTML, isVideo, dataJSON, enBlock };

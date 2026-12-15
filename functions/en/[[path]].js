@@ -19,7 +19,7 @@ export async function onRequestGet(ctx) {
   }
   if (a === 'projets' && parts.length === 1) {
     const data = await getData(env), real = data.projects.filter(p => !sample(p, seed));
-    return english(await fresh(await asset('/projets'), 'all', env), { head: head({ path: '/projets', lang: 'en', ...LIST.en, ld: ldList(real, 'en') }), rows: data.projects });
+    return english(await fresh(await asset('/projets'), 'all', env), { head: head({ path: '/projets', lang: 'en', ...LIST.en, ld: ldList(real, 'en') }), rows: data.projects, filters: data });
   }
   if (a === 'confidentialite' && parts.length === 1) return english(await fresh(await asset('/confidentialite'), 'legal', env), { head: head({ path: '/confidentialite', lang: 'en', ...PRIVACY.en }) });
   if (a === 'mentions-legales' && parts.length === 1) {
