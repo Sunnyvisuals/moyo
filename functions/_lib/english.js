@@ -1,13 +1,13 @@
 /* The English version of a page, made from the French one: its own #en block, the words of the header and of the footer (shared/i18n.js),
    the texts that are in both languages in the markup (data-fr / data-en), and the links. */
 import { CHROME, CHROME_ARIA, FOOT_EN } from '../../shared/i18n.js';
-import { rowsHTML } from '../../shared/render.js';
+import { rowsHTML, filtersHTML } from '../../shared/render.js';
 
 const KEEP = /^\/(en|api|admin|proj|img|fonts|og)(\/|$|\?|#)/;
 export const enLink = h => KEEP.test(h) ? h : '/en' + (h === '/' ? '' : h.startsWith('/#') || h.startsWith('/?') ? h.slice(1) : h);
 
 /* head: the English <head> that replaces the one between <!--meta--> and <!--/meta-->. rows: the projects of the page, if it lists any. */
-export async function english(res, { head, rows } = {}) {
+export async function english(res, { head, rows, filters } = {}) {
   let html = await res.text(), D = { ...FOOT_EN, ...CHROME.en };
   const m = html.match(/<script type="application\/json" id="en">([\s\S]*?)<\/script>/);
   if (m) try { D = { ...D, ...JSON.parse(m[1]) }; } catch (_) {}
@@ -24,6 +24,7 @@ export async function english(res, { head, rows } = {}) {
     .on('.foot-cta .q', { element: e => { e.setInnerContent('?'); } })
     .on('.flang button', { element: e => { e.setAttribute('aria-pressed', String(e.getAttribute('data-l') === 'en')); } })
     .on('a[href^="/"]', { element: e => { e.setAttribute('href', enLink(e.getAttribute('href'))); } });
+  if (filters) out.on('#filters', { element: e => { e.setInnerContent(filtersHTML(filters, filters.projects, 'en'), { html: true }); } });
   if (rows) out.on('#projects', { element: e => { e.setInnerContent(rowsHTML(rows, 'en'), { html: true }); } });
   return out.transform(new Response(html, { status: res.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Language': 'en' } }));
 }

@@ -23,7 +23,7 @@ export async function page({ params, env }, lang = 'fr') {
   // the description as search engines show it (about 160 signs); a project still without one is said in a sentence from its facts
   const said = richShort(L.desc, 160) || `${L.title}${lang === 'en' ? ':' : '\u00a0:'} ${(catLabel(data, p.category, lang) || (lang === 'en' ? 'project' : 'projet')).toLowerCase()}${lang === 'en' ? ' by' : ' par'} Moyo Studio${[L.place, p.year].filter(Boolean).map(x => ', ' + x).join('')}.`;
   const meta = head({ path: '/projets/' + encodeURIComponent(p.id), lang, title: [L.title, L.type].filter(Boolean).join(', ') + ' · Moyo Studio', ogTitle: L.title + ' · Moyo Studio', desc: said, type: 'article',
-    image: cut ? { url: `${SITE}/og/${cut[1]}.jpg`, w: 1200, h: 630, alt: L.title } : pic ? { url: pic, alt: L.title } : undefined, robots: sample(p, seed) || (lang === 'en' && french(p)) ? 'noindex,follow' : '', solo: french(p), ld: ldWork(p, { ...L, desc: richWords(L.desc) }, pic, lang) });
+    image: cut ? { url: `${SITE}/og/${cut[1]}.jpg`, w: 1200, h: 630, alt: L.title } : p.share ? { url: new URL(imgURL(p.share), SITE).href, w: 1200, h: 630, alt: L.title } : pic ? { url: pic, alt: L.title } : undefined, robots: sample(p, seed) || (lang === 'en' && french(p)) ? 'noindex,follow' : '', solo: french(p), ld: ldWork(p, { ...L, desc: richWords(L.desc) }, pic, lang) });
 
   const html = `<!DOCTYPE html>
 <html lang="fr">

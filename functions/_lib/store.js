@@ -64,6 +64,7 @@ export function imagesOf(data) {
   const s = new Set();
   for (const p of data.projects || []) {
     if (p.cover) s.add(p.cover);
+    if (p.share) s.add(p.share);
     for (const i of p.images || []) s.add(i);
     for (const i of bkFiles(p.blocks)) s.add(i);
   }
@@ -118,6 +119,7 @@ export function validate(input) {
       category,
       featured: !!p.featured,
       cover,
+      ...(cover && p.shareOf === cover && typeof p.share === 'string' && IMAGE_ID.test(p.share) && /\.jpg$/.test(p.share) ? { share: p.share, shareOf: cover } : {}), // the main image cut for networks (1200 × 630, JPEG)
       images,
       blocks: bkClean(p.blocks, v => typeof v === 'string' && PICTURE.test(v), v => typeof v === 'string' && /\.(mp4|webm)$/.test(v) && MEDIA.test(v)),
       fr,

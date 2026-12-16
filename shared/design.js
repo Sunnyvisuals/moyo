@@ -564,7 +564,8 @@ const iconLinks = `<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"
 <link rel="manifest" href="/site.webmanifest?v=2">`; // the eye (scripts/icons.mjs). A new drawing takes a new number: the browsers keep the old one for weeks
 const headCommon = `${iconLinks}
 <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<script>/* before anything is drawn: the language, and less motion if it was asked for in the footer */
+<script>/* before anything is drawn: scripts are on (what they fill is already in place: nothing moves when they arrive), the language, and less motion if it was asked for in the footer */
+document.documentElement.classList.add('js');
 try{var D=document.documentElement,S=localStorage,q=new URLSearchParams(location.search).get('lang'),l='en';D.dataset.served=D.lang; /* /en is always in English; elsewhere: ?lang=, the choice made on the site, the language of the visitor. Robots read the page as it is. */
 if(D.lang!=='en'){l=/^(fr|en)$/.test(q)?q:S.getItem('hb-lang');if(q&&l===q)S.setItem('hb-lang',l);if(l!=='fr'&&l!=='en')l=/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)?'fr':((navigator.languages||[navigator.language||'fr']).find(x=>/^(fr|en)/i.test(x))||'en').slice(0,2).toLowerCase()}D.lang=l}catch(e){}
 try{if(localStorage.getItem('moyo-calm')==='1'){document.documentElement.classList.add('calm');const m=matchMedia.bind(window);window.matchMedia=x=>/prefers-reduced-motion: ?reduce/.test(x)?{matches:true,media:x,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:m(x)}}catch(e){}
