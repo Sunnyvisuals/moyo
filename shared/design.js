@@ -22,10 +22,13 @@ const hopY = t => t < .28 ? -.5 * EASE(t / .28) : t < .62 ? -.5 + .5 * bez(.5, 0
 
 const DESIGN_CSS = `
 @font-face{font-family:"Hanken Grotesk";src:url(/fonts/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+/* while the font arrives, Arial (or Arimo, Helvetica) drawn to its measures: the same width and the same lines, so nothing moves when it comes */
+@font-face{font-family:"Hanken Fallback";src:local("Arial"),local("ArialMT"),local("Arimo"),local("Helvetica");font-weight:100 600;size-adjust:100.6%;ascent-override:99.4%;descent-override:30.1%;line-gap-override:0%}
+@font-face{font-family:"Hanken Fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Arimo Bold"),local("Helvetica Bold");font-weight:700 900;size-adjust:95.5%;ascent-override:104.7%;descent-override:31.7%;line-gap-override:0%}
 :root{
   color-scheme:light;
   --bg:#FAFAF8;--tint:#EFEFEC;--ink:#121214;--mute:#65656B;--line:rgb(18 18 20 / .15);--klein:#002FA7;
-  --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sans:"Hanken Grotesk","Hanken Fallback",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   /* grid: its width drives everything, so a very large screen gets a larger page, not a lost one */
   --m:max(clamp(20px,3.4vw,64px),env(safe-area-inset-left),env(safe-area-inset-right));--max:clamp(1680px,80vw,2400px);
   --edge:max(var(--m),calc((100vw - var(--max)) / 2));--w:calc(100vw - 2 * var(--edge));

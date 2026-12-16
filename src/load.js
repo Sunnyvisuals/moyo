@@ -235,7 +235,7 @@ void main(){
   return paint;
 }
 
-// a deferred script runs while the page is already "interactive", before the others: wait for all of them (hero.js gives the sentence its size)
+// a deferred script runs while the page is already "interactive", before the others: wait for all of them (hero.js, inline in the page, gives the sentence its size)
 const dcl = new Promise(r => { if (document.readyState === 'complete') return r(); addEventListener('DOMContentLoaded', r, { once: true }); setTimeout(r, 3000); });
 Promise.all([dcl, Promise.race([document.fonts.ready, wait(1500)])]).then(() => new Promise(r => requestAnimationFrame(r))).then(mode === 'load' ? load : enter).catch(end);
 })();
