@@ -29,7 +29,7 @@ const GUARD = `<script>document.documentElement.dataset.apercu='';addEventListen
 /* the page of this address, made with the draft; null when it is not a page of the site */
 export async function preview(ctx, url, doc) {
   const { env, request } = ctx, kv = env.MOYO, mine = { ...env, MOYO: { get: async (k, type) => k === 'projects' ? structuredClone(doc) : kv.get(k, type) } };
-  const c = { request, env: mine, next: ctx.next, params: {} }, seg = url.pathname.replace(/\.html$/, '').split('/').filter(Boolean).map(decodeURIComponent), [a, b] = seg;
+  const c = { request, env: mine, next: ctx.next, params: {} }, seg = url.pathname.replace(/\.html$/, '').split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (_) { return '\u0000'; } }), [a, b] = seg;
   const asset = p => env.ASSETS.fetch(new Request(url.origin + p, { headers: { Accept: 'text/html' } }));
   let r = null;
   if (a === 'en') r = await english({ ...c, params: { path: seg.slice(1) } });

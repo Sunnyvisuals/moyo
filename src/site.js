@@ -19,6 +19,9 @@ const TITLE = { fr: document.title, en: EN._title || document.title };
 function place(l) {
   const here = location.pathname.replace(/(.)\/$/, '$1'), want = local(bare(here), l);
   if (want !== here) try { history.replaceState(history.state, '', want + location.search + location.hash); } catch (_) {}
+  // the address of the page in its language: canonical and link preview follow it
+  const c = want !== here && $('link[rel=canonical]'); if (c) { const u = new URL(c.href); u.pathname = want; c.href = u.href; const o = $('meta[property="og:url"]'); if (o) o.content = u.href; }
+  const ol = want !== here && $('meta[property="og:locale"]'), oa = $('meta[property="og:locale:alternate"]'); if (ol && oa) { ol.content = l === 'en' ? 'en_GB' : 'fr_FR'; oa.content = l === 'en' ? 'fr_FR' : 'en_GB'; }
   $$('a[href^="/"]').forEach(a => { const h = a.getAttribute('href'); if (/^\/(api|admin|proj|img)(\/|$)/.test(h)) return;
     const f = h.replace(/^\/en(?=[\/?#]|$)/, ''), p = f === '' || f[0] !== '/' ? '/' + f : f; const t = l === 'en' ? '/en' + (p === '/' ? '' : /^\/[#?]/.test(p) ? p.slice(1) : p) : p; if (t !== h) a.setAttribute('href', t); });
 }

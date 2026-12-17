@@ -9,7 +9,7 @@ export async function onRequestPut({ request, env }) {
   const tries = await limit(env, 'rl:' + ipOf(request), TRIES, 15 * 60);
   if (tries.full) return json({ error: 'too_many', message: 'Trop d’essais. Réessayez dans 15 minutes.' }, 429);
   let body = {};
-  try { body = await request.json(); } catch {}
+  try { body = (await request.json()) || {}; } catch {}
   const a = await chosen(env);
   if (!(await matches(env, body.current, a))) { await tries.add(); await new Promise(r => setTimeout(r, 400)); return json({ error: 'wrong_password', message: 'Ce n’est pas le mot de passe actuel.' }, 403); }
   return done(env, body, tries, true);
@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
   const tries = await limit(env, 'rl:' + ipOf(request), TRIES, 15 * 60);
   if (tries.full) return json({ error: 'too_many', message: 'Trop d’essais. Réessayez dans 15 minutes.' }, 429);
   let body = {};
-  try { body = await request.json(); } catch {}
+  try { body = (await request.json()) || {}; } catch {}
   const name = /^[\w-]{43}$/.test(body.token || '') && env.MOYO ? 'reset:' + hex(await sha(body.token)) : null;
   if (!name || !(await env.MOYO.get(name))) { await tries.add(); return json({ error: 'expired', message: 'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.' }, 410); }
   const r = await done(env, body, tries, !(await chosen(env))?.totp); // with a second step, a link by e-mail is not enough to get in

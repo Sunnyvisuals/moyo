@@ -19,7 +19,7 @@ export async function onRequestPost({ request, env }) {
   if (foreign(request)) return reply(false, 403, 'Envoyez le message depuis le site.');
 
   let body = {};
-  try { if (isForm) { const fd = await request.formData(); body = { ...Object.fromEntries(fd), type: fd.getAll('type') }; } else body = await request.json(); }
+  try { if (isForm) { const fd = await request.formData(); body = { ...Object.fromEntries(fd), type: fd.getAll('type') }; } else body = (await request.json()) || {}; }
   catch { return reply(false, 400, 'Formulaire illisible.'); }
 
   // honeypot: humans never fill the hidden "website" field; pretend it worked

@@ -12,7 +12,8 @@ export async function onRequestPut({ request, env }) {
   if (!env.MOYO) return json({ error: 'no_storage', message: 'Le stockage KV « MOYO » n’est pas relié au projet.' }, 500);
 
   let body;
-  try { body = await request.json(); } catch { return json({ error: 'bad_json', message: 'JSON invalide.' }, 400); }
+  try { body = await request.json(); } catch {}
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'bad_json', message: 'JSON invalide.' }, 400);
   const { errors, data } = validate(body);
   if (errors.length) return json({ error: 'invalid', message: errors.join('\n'), errors }, 422);
 

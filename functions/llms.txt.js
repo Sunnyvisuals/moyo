@@ -75,5 +75,6 @@ ${works('en')}
 - [Home](${SITE}/en): the studio, its services, its method, its team, the contact
 - [Projects](${SITE}/en/projets): every project, by category
 `;
-  return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+  return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300, must-revalidate' } });
 }
+export const onRequestHead = onRequestGet;

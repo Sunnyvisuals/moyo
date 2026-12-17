@@ -33,6 +33,7 @@ export async function onRequest(ctx) {
   const isHTML = (res.headers.get('Content-Type') || '').includes('text/html');
 
   if (page && isHTML && res.ok && !drawn) res = await fresh(res, page, env);
+  else if (isHTML && res.status === 404 && !drawn) res = await fresh(res, 'legal', env); // the 404 page: its footer names the team of the moment
 
   // contact form posted without JavaScript: say so on the page it lands on
   if (page === 'home' && isHTML && res.ok && (url.searchParams.has('envoye') || url.searchParams.has('erreur'))) {

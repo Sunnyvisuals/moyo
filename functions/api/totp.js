@@ -20,7 +20,7 @@ async function asked({ request, env }) {
   const tries = await limit(env, 'rl:' + ipOf(request), TRIES, 15 * 60);
   if (tries.full) return { answer: json({ error: 'too_many', message: 'Trop d’essais. Réessayez dans 15 minutes.' }, 429) };
   let body = {};
-  try { body = await request.json(); } catch {}
+  try { body = (await request.json()) || {}; } catch {}
   const a = await chosen(env);
   if (!a) return { answer: json({ error: 'no_password', message: 'Choisissez d’abord un mot de passe pour l’admin.' }, 409) };
   return { body, a, tries };

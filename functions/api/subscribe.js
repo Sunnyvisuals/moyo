@@ -16,7 +16,7 @@ export async function onRequestPost({ request, env }) {
   if (foreign(request)) return reply(false, 403, { message: 'Inscrivez-vous depuis le site.' });
 
   let body = {};
-  try { body = isForm ? Object.fromEntries(await request.formData()) : await request.json(); }
+  try { body = isForm ? Object.fromEntries(await request.formData()) : (await request.json()) || {}; }
   catch { return reply(false, 400, { message: 'Requête illisible.' }); }
 
   // honeypot: humans never fill the hidden "website" field; pretend it worked

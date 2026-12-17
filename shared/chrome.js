@@ -273,8 +273,8 @@ const SEED_TEAM = [{ id: 'zahia-bougouffa', name: 'Zahia Bougouffa', fr: { role:
 const escH = v => String(v ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 /* the credit in the footer and the rows of the team section: one link per person, from the team data
    (both are rewritten by the middleware when the admin has saved) */
-const creditLinks = team => (team && team.length ? team : SEED_TEAM).map(m => `<li><a href="/equipe/${escH(m.id)}" data-who="${escH(m.id)}">${escH(m.name)}</a></li>`).join('');
-const teamRows = team => (team && team.length ? team : SEED_TEAM).map(m => { const fr = m.fr?.role || '', en = m.en?.role || fr; return `<li><a class="nm-link g" href="/equipe/${escH(m.id)}"><span class="nm">${escH(m.name)}</span><span class="nm-role q4" data-fr="${escH(fr)}" data-en="${escH(en)}">${escH(fr)}</span></a></li>`; }).join('');
+const creditLinks = team => (Array.isArray(team) ? team : SEED_TEAM).map(m => `<li><a href="/equipe/${escH(m.id)}" data-who="${escH(m.id)}">${escH(m.name)}</a></li>`).join('');
+const teamRows = team => (Array.isArray(team) ? team : SEED_TEAM).map(m => { const fr = m.fr?.role || '', en = m.en?.role || fr; return `<li><a class="nm-link g" href="/equipe/${escH(m.id)}"><span class="nm">${escH(m.name)}</span><span class="nm-role q4" data-fr="${escH(fr)}" data-en="${escH(en)}">${escH(fr)}</span></a></li>`; }).join('');
 const footerInner = ({ home = false, team } = {}) => {
   const h = home ? '#' : '/#';
   return `  <div class="g foot-grid">

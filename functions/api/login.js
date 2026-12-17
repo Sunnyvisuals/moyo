@@ -10,7 +10,7 @@ export async function onRequestPost({ request, env }) {
   if (tries.full) return json({ error: 'too_many', message: 'Trop d’essais. Réessayez dans 15 minutes.' }, 429);
 
   let body = {};
-  try { body = await request.json(); } catch {}
+  try { body = (await request.json()) || {}; } catch {}
   if (!(await matches(env, body, a))) {
     await tries.add();
     await new Promise(r => setTimeout(r, 400));
