@@ -382,7 +382,8 @@ function arrive() {
 }
 
 function render(keep) {
-  route = parse(); const V = $('#view'), y = scrollY;
+  const V = $('#view'), y = scrollY, f = document.activeElement; if (f && f !== V && V.contains(f)) f.blur(); // a field left now gives its words (and a new title its address) before the view is drawn again, not while it is
+  route = parse();
   V.innerHTML = (offered ? `<div class="df"><p>Un brouillon du ${esc(when(offered.at))} n’a pas été publié.</p><button type="button" class="tx" data-act="draftYes">Le reprendre</button><button type="button" class="tx red" data-act="draftNo">L’oublier</button></div>` : '') + VIEWS[route[0]]();
   if (route[0] === 'projets' && !route[1]) sortable($('.rw', V), (a, b) => moved(data.projects, a, b)); if (route[0] === 'equipe' && !route[1]) sortable($('.rw', V), (a, b) => moved(data.team, a, b));
   if (route[0] === 'categories') sortable($('.ct', V), (a, b) => moved(data.categories, a, b));
@@ -815,12 +816,18 @@ V.addEventListener('input', e => {
   if (k === 'fit' || k === 'align') e.target.closest('section').querySelector('.mt').dataset[k === 'fit' ? 'fit' : 'al'] = v;
   touched();
 });
+/* a new address for a project or a profile: every part of the page that names it follows. The view may have been drawn again since the field
+   was left (an image sent meanwhile): the field is then no longer in it, and what is chosen next would go to an address that no longer exists */
+const newbies = new WeakSet(); // profiles added in this visit: their address follows their name
+const reId = (kind, o, id) => { const old = `${kind}:${o.id}`; o.id = id; $$(`[data-o="${CSS.escape(old)}"]`).forEach(el => { el.dataset.o = `${kind}:${id}`; }); history.replaceState(null, '', `#${route[0]}/${id}`); route[1] = id; };
 V.addEventListener('change', e => {
   const t = e.target, o = objOf(t); if (!o) return;
   if (t.dataset.file) { take(t.dataset.file, t.files, t.closest('.dz,.bk1'), o); t.value = ''; return; }
   if (t.dataset.k === 'url') return bkDraw(bkProject());
-  if (t.dataset.k === 'id') { const list = route[0] === 'equipe' ? data.team : data.projects, id = freeId(slug(t.value) || o.id, list, o); o.id = id; t.value = id; history.replaceState(null, '', `#${route[0]}/${id}`); route[1] = id; t.closest('[data-o]').dataset.o = (route[0] === 'equipe' ? 'team:' : 'project:') + id; touched(); }
-  if (t.matches('.vt') && t.dataset.k === 'fr.title' && /^nouveau-projet/.test(o.id) && t.value.trim()) { const id = freeId(slug(t.value), data.projects, o); o.id = id; history.replaceState(null, '', '#projets/' + id); route[1] = id; t.closest('[data-o]').dataset.o = 'project:' + id; const f = $('[data-k="id"]'); if (f) f.value = id; touched(); } // the address follows the title, once
+  if (t.dataset.k === 'id') { const list = route[0] === 'equipe' ? data.team : data.projects, id = freeId(slug(t.value) || o.id, list, o); reId(route[0] === 'equipe' ? 'team' : 'project', o, id); t.value = id; touched(); }
+  if (t.matches('.vt') && t.dataset.k === 'fr.title' && /^nouveau-projet/.test(o.id) && t.value.trim()) { reId('project', o, freeId(slug(t.value), data.projects, o)); const f = $('[data-k="id"]'); if (f) f.value = o.id; touched(); } // the address follows the title, once
+  if ((t.dataset.k === 'first' || t.dataset.k === 'last') && newbies.has(o) && slug(o.name || '')) { reId('team', o, freeId(slug(o.name), data.team, o)); const f = $('[data-k="id"]'); if (f) f.value = o.id; touched(); } // and a new profile's, its name (first name, then the whole name), until it is given one by hand
+  if (t.dataset.k === 'id') newbies.delete(o);
 });
 V.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.vt,.mt-w .a')) { e.preventDefault(); e.target.blur(); } });
 V.addEventListener('submit', e => {
@@ -840,7 +847,7 @@ V.addEventListener('click', async e => {
   else if (act === 'draftYes') { data = bkAdopt(offered.data); offered = null; data.method ||= JSON.parse(saved).method; render(); toast('Brouillon repris.'); }
   else if (act === 'draftNo') { offered = null; store.set(DRAFT, null); render(true); }
   else if (act === 'newProject') { const id = freeId('nouveau-projet', data.projects); data.projects.unshift({ id, year: String(new Date().getFullYear()), category: data.categories[0]?.id || '', c0: data.categories[0]?.id || '', featured: false, cover: null, images: [], blocks: [], fr: { title: '', type: '', role: '', place: '', desc: '' }, en: { title: '', type: '', role: '', place: '', desc: '' } }); lang = 'fr'; location.hash = 'projets/' + id; }
-  else if (act === 'newPerson') { const id = freeId('profil', data.team); data.team.push({ id, name: '', first: '', last: '', photo: null, fr: { role: '', bio: '', phrase: '' }, en: { role: '', bio: '', phrase: '' }, links: [] }); lang = 'fr'; location.hash = 'equipe/' + id; }
+  else if (act === 'newPerson') { const id = freeId('profil', data.team), m = { id, name: '', first: '', last: '', photo: null, fr: { role: '', bio: '', phrase: '' }, en: { role: '', bio: '', phrase: '' }, links: [] }; data.team.push(m); newbies.add(m); lang = 'fr'; location.hash = 'equipe/' + id; }
   else if (act === 'rmCover' || act === 'rmPhoto') { const was = JSON.stringify(data), k = act === 'rmCover' ? 'cover' : 'photo', x = o[k]; o[k] = null; changed(k === 'cover' ? 'Image principale retirée.' : 'Portrait retiré.', was, [x]); }
   else if (act === 'rmMedia') { const was = JSON.stringify(data), x = [o.media, o.poster]; o.media = o.poster = null; changed('Étape sans image.', was, x); }
   else if (act === 'rmProject') { if (await ask(`Supprimer « ${o.fr.title || 'Sans titre'} » ?`, 'Le projet quittera le site à la prochaine publication.', 'Supprimer')) { data.projects.splice(data.projects.indexOf(o), 1); [o.cover, ...(o.images || [])].forEach(drop); location.hash = 'projets'; } }
