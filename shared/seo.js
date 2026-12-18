@@ -41,6 +41,10 @@ const full = (path, lang) => SITE + local(path, lang);
 /* ---------- structured data: one graph, the same identifiers on every page ---------- */
 const ORG = SITE + '/#studio', WEB = SITE + '/#site';
 const person = (m, lang) => ({ '@type': 'Person', '@id': `${SITE}/equipe/${m.id}#personne`, name: m.name, jobTitle: (m[lang] && m[lang].role) || (m.fr && m.fr.role) || undefined, url: full('/equipe/' + m.id, lang), worksFor: { '@id': ORG } });
+/* the founders are those whose title says so; when no title says it (titles not written yet), everyone, as at the start */
+const founding = m => /fondat|founder/i.test(`${(m.fr && m.fr.role) || ''} ${(m.en && m.en.role) || ''}`);
+const founders = team => { const t = team || [], f = t.filter(founding); return f.length ? f : t; };
+const people = list => list.length ? list.map(m => ({ '@id': `${SITE}/equipe/${m.id}#personne` })) : undefined;
 const studio = (team, lang) => ({
   '@type': ['Organization', 'ProfessionalService'], '@id': ORG, name: 'Moyo Studio', alternateName: ['moyo', 'Moyo'], url: SITE + '/', email: MAIL,
   description: HOME[lang].desc, slogan: lang === 'en' ? 'Images, websites and films from a single idea' : 'Des images, des sites et des films à partir d’une seule idée',
@@ -48,7 +52,7 @@ const studio = (team, lang) => ({
   address: { '@type': 'PostalAddress', addressRegion: REGION.fr, addressCountry: 'FR' },
   areaServed: { '@type': 'AdministrativeArea', name: REGION.fr },
   knowsLanguage: ['fr', 'en'], knowsAbout: SERVICES.map(s => s[2][lang][0]),
-  founder: (team || []).map(m => ({ '@id': `${SITE}/equipe/${m.id}#personne` })),
+  founder: people(founders(team)), employee: people((team || []).filter(m => !founders(team).includes(m))),
   contactPoint: { '@type': 'ContactPoint', contactType: lang === 'en' ? 'new projects' : 'nouveaux projets', email: MAIL, availableLanguage: ['fr', 'en'], url: full('/', lang) + '#contact' },
   hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Services', itemListElement: SERVICES.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s[2][lang][0], description: s[2][lang][1], provider: { '@id': ORG }, areaServed: REGION.fr } })) }
 });
@@ -95,4 +99,4 @@ function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', i
 const sample = (p, seed) => { const s = ((seed && seed.projects) || []).find(x => x.id === p.id); return !!s && s.fr.title === (p.fr && p.fr.title) && s.fr.desc === (p.fr && p.fr.desc); };
 const waiting = m => /lorem ipsum/i.test((m.fr && m.fr.bio) || '') || /lorem ipsum/i.test((m.en && m.en.bio) || '');
 
-export { SITE, MAIL, SHARE, REGION, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, ROBOTS, local, full, ldHome, ldList, ldWork, ldPerson, head, sample, waiting };
+export { SITE, MAIL, SHARE, REGION, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, ROBOTS, local, full, ldHome, ldList, ldWork, ldPerson, head, sample, waiting, founders };
