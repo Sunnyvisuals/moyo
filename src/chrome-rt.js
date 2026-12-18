@@ -220,6 +220,9 @@ menu.addEventListener('beforetoggle', e => {
   const open = e.newState === 'open';
   document.documentElement.classList.toggle('menu-lock', open);
   if (main) main.inert = open; if (foot) foot.inert = open;
+  // the menu covers the whole screen: Tab stays in it (the link "Aller au contenu", the bar and the page under it are not reached behind it)
+  if (open) { menu._off = [...document.body.children].filter(el => el !== menu && !el.contains(menu) && !/^(SCRIPT|DIALOG|TEMPLATE)$/.test(el.tagName) && !el.inert); menu._off.forEach(el => { el.inert = true; }); }
+  else { (menu._off || []).forEach(el => { el.inert = false; }); menu._off = null; }
   menuBtn.setAttribute('aria-expanded', String(open));
   if (!open) { menuBtn.classList.remove('unx'); void menuBtn.offsetWidth; menuBtn.classList.add('unx'); clearTimeout(menuBtn._ux); menuBtn._ux = setTimeout(() => menuBtn.classList.remove('unx'), 700); }
 });
