@@ -95,4 +95,4 @@ function head({ path, lang = 'fr', title, desc, og, ogTitle, type = 'website', i
 const sample = (p, seed) => { const s = ((seed && seed.projects) || []).find(x => x.id === p.id); return !!s && s.fr.title === (p.fr && p.fr.title) && s.fr.desc === (p.fr && p.fr.desc); };
 const waiting = m => /lorem ipsum/i.test((m.fr && m.fr.bio) || '') || /lorem ipsum/i.test((m.en && m.en.bio) || '');
 
-export { SITE, MAIL, SHARE, REGION, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, ROBOTS, local, full, ldHome, ldList, ldWork, ldPerson, head, sample, waiting };
+export { SITE, MAIL, SHARE, HOME, LIST, PRIVACY, LEGAL, LOST, SERVICES, local, full, ldHome, ldList, ldWork, ldPerson, head, sample, waiting };

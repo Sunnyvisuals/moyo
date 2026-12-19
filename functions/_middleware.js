@@ -18,6 +18,8 @@ export async function onRequest(ctx) {
   const { request, env, next } = ctx, url = new URL(request.url);
   // https everywhere (a local test server stays as it is)
   if (url.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname)) { url.protocol = 'https:'; return Response.redirect(url.toString(), 301); }
+  // one address per page: /projets/x/ and /en/ are /projets/x and /en (the admin keeps its own /admin/)
+  if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.length > 1 && url.pathname.endsWith('/') && !url.pathname.startsWith('/admin') && !url.pathname.startsWith('/api/')) { url.pathname = url.pathname.replace(/\/+$/, '') || '/'; return Response.redirect(url.toString(), 301); }
   if (url.searchParams.has('projet') && PAGES[url.pathname]) return Response.redirect(new URL('/projets/' + encodeURIComponent(url.searchParams.get('projet')), url.origin).toString(), 301); // older addresses
   const draft = await draftOf(request, env, url), drawn = draft && await preview(ctx, url, draft);
   // a page is rebuilt from what is published (fresh, legal): the browser may not keep its copy on the word of the static file, which does not change when one publishes
